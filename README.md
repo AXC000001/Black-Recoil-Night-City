@@ -19,6 +19,7 @@ A recoil overhaul for **Cyberpunk 2077**: every shot kicks around your point of 
 
 <div align="center">
 
+[![Nexus Mods](https://img.shields.io/badge/Download-Nexus%20Mods-ff9f1c?style=for-the-badge&labelColor=0b0c12)](https://www.nexusmods.com/cyberpunk2077/mods/41929)
 [![Releases](https://img.shields.io/badge/Download-GitHub%20Releases-fcee0a?style=for-the-badge&labelColor=0b0c12)](https://github.com/AXC000001/Black-Recoil-Night-City/releases/latest)
 [![License](https://img.shields.io/badge/License-GPL--3.0-00e5ff?style=for-the-badge&labelColor=0b0c12)](LICENSE)
 ![Game](https://img.shields.io/badge/Game-2.51-ff2d46?style=for-the-badge&labelColor=0b0c12)
@@ -81,7 +82,7 @@ Every preset has **six sliders**: strength, growth, fatigue, burst drift, tilt a
 **Required:** [redscript](https://www.nexusmods.com/cyberpunk2077/mods/1511), [RED4ext](https://www.nexusmods.com/cyberpunk2077/mods/2380) and [Mod Settings](https://www.nexusmods.com/cyberpunk2077/mods/4885) (with its own requirements).<br>
 **Optional:** [Mod Configuration Menu](https://www.nexusmods.com/cyberpunk2077/mods/31640), which also shows these settings.
 
-1. Download **one** zip from [Releases](https://github.com/AXC000001/Black-Recoil-Night-City/releases/latest), English or Spanish. Only the menu language changes.
+1. Download **one** zip from [Nexus Mods](https://www.nexusmods.com/cyberpunk2077/mods/41929) or [Releases](https://github.com/AXC000001/Black-Recoil-Night-City/releases/latest), English or Spanish. Only the menu language changes.
 2. Install it with your mod manager, or drop the `r6` folder into the game folder.
 3. Open the settings, pick who's pulling the trigger and go make some noise.
 
@@ -154,7 +155,7 @@ En Night City cada fierro tiene su carácter. Cada bala patea hacia **una de och
 
 Cada preset tiene seis barras que puedes editar y restaurar.
 
-**Instalación:** necesitas [redscript](https://www.nexusmods.com/cyberpunk2077/mods/1511), [RED4ext](https://www.nexusmods.com/cyberpunk2077/mods/2380) y [Mod Settings](https://www.nexusmods.com/cyberpunk2077/mods/4885) (con lo que pida). Baja **un solo** zip de [Releases](https://github.com/AXC000001/Black-Recoil-Night-City/releases/latest), el de tu idioma, e instálalo con tu gestor de mods o copia la carpeta `r6` en la del juego. Para desinstalar, borra `r6/scripts/BlackRecoilNC`.
+**Instalación:** necesitas [redscript](https://www.nexusmods.com/cyberpunk2077/mods/1511), [RED4ext](https://www.nexusmods.com/cyberpunk2077/mods/2380) y [Mod Settings](https://www.nexusmods.com/cyberpunk2077/mods/4885) (con lo que pida). Baja **un solo** zip de [Nexus Mods](https://www.nexusmods.com/cyberpunk2077/mods/41929) o de [Releases](https://github.com/AXC000001/Black-Recoil-Night-City/releases/latest), el de tu idioma, e instálalo con tu gestor de mods o copia la carpeta `r6` en la del juego. Para desinstalar, borra `r6/scripts/BlackRecoilNC`.
 
 **Compatibilidad:** probado en la versión 2.51 junto con Shift y Reflex Engine. Faltan por probar el control y las armas inteligentes.
 
