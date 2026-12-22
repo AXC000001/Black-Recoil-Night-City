@@ -3,15 +3,16 @@ medidas en el juego (2026-12-21). Comprueba también que el menú diga los mismo
 import re,os,math,random
 R=os.path.join(os.path.dirname(os.path.abspath(__file__)),r"..\prototipo\r6\scripts\BlackRecoilNC")
 lee=lambda f:open(os.path.join(R,f),encoding="utf-8").read()
+EN={"Merc Veterano":"Veteran Merc","Edgerunner":"Edgerunner","Merc Novato":"Rookie Merc","Tu build":"Your Build"}   # el menú está en inglés
 campos=["fuerza","crece","cansancio","desvio","ladeo","empuje"]; menu=lee("ajustes.reds"); cod=lee("presets.reds")
-V={n:(float(x),float(d),c) for c,d,n,x in re.findall(r'"ModSettings\.category", "([^"]*)"\)\n(?:  @[^\n]*\n)*?[^\n]*De fábrica: ([\d.]+)\."\)\n(?:  @[^\n]*\n)*  public let (\w+): Float = ([\d.]+);',menu)}
+V={n:(float(x),float(d),c) for c,d,n,x in re.findall(r'"ModSettings\.category", "([^"]*)"\)\n(?:  @[^\n]*\n)*?[^\n]*Default: ([\d.]+)\."\)\n(?:  @[^\n]*\n)*  public let (\w+): Float = ([\d.]+);',menu)}
 assert len(V)==24,len(V)
 P={}
 for n,args in re.findall(r'this\.Pon\("([^"]+)", ([^)]*)\)',cod):
     a=[x.strip()[2:] for x in args.split(",")]
     assert [x.lower()[-len(c):] for x,c in zip(a,campos)]==campos,(n,a)      # cada barra en su sitio
-    for x in a: assert V[x][0]==V[x][1] and V[x][2]=="Ajustes: "+n,(n,x,V[x])  # dice su valor y su categoría
-    assert f'n"Ajustes: {n}"' in menu,n                                       # y se puede restaurar
+    for x in a: assert V[x][0]==V[x][1] and V[x][2]=="Settings: "+EN[n],(n,x,V[x])  # dice su valor y su categoría
+    assert f'n"Settings: {EN[n]}"' in menu,n                                       # y se puede restaurar
     P[n]=[V[x][0] for x in a]
 P.pop("Tu build"); P={n:P[n] for n in("Merc Veterano","Edgerunner","Merc Novato")}
 for i in range(6): assert P["Merc Veterano"][i]<P["Edgerunner"][i]<=P["Merc Novato"][i],campos[i]
@@ -20,10 +21,10 @@ orden=re.findall(r'category", "([^"]*)"\)\n[^\n]*category\.order", "(\d)"\)\n(?:
 assert len(orden)==menu.count('"ModSettings.category"')==30
 clave=dict(re.findall(r'case PresetRecoil\.(\w+): this\.Pon\("([^"]+)"',cod)); clave["MiBuild"]="Tu build"
 for c,o,d in orden:
-    if c.startswith("Ajustes: "): assert o=="2" and c=="Ajustes: "+clave[d],(c,o,d)
-    else: assert (c,o,d) in(("Preset","1",""),("General (con cualquier preset)","3",""),("Pruebas","4","")),(c,o,d)
+    if c.startswith("Settings: "): assert o=="2" and c=="Settings: "+EN[clave[d]],(c,o,d)
+    else: assert (c,o,d) in(("Preset","1",""),("General (any preset)","3",""),("Pruebas","4","")),(c,o,d)
 for k,n in clave.items():
-    assert re.search((r"case PresetRecoil\.%s"%k if k!="MiBuild" else "default")+r': return n"Ajustes: %s";'%n,menu),n
+    assert re.search((r"case PresetRecoil\.%s"%k if k!="MiBuild" else "default")+r': return n"Settings: %s";'%EN[n],menu),n
 CURVA=[(100,1),(76,1.01),(60,1.05),(43,1.15),(28,1.38),(14,1.77),(0,2)]   # stamina -> patada del juego
 def cansa(s):
     for (a,x),(b,y) in zip(CURVA,CURVA[1:]):

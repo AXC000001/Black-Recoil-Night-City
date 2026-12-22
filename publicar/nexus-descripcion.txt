@@ -74,11 +74,12 @@ Every preset has [b]six sliders[/b]: strength, growth, fatigue, burst drift, til
 [/list]
 [b][color=#00e5ff]Optional[/color][/b]
 [list]
+[*][url=https://www.nexusmods.com/cyberpunk2077/mods/7780]Codeware[/url]: shows the menu in Spanish if your game is in Spanish. Without it, the menu is in English
 [*][url=https://www.nexusmods.com/cyberpunk2077/mods/31640]Mod Configuration Menu[/url]: also shows these settings
 [/list]
 
 [list=1]
-[*]Download [b]one[/b] file: English or Spanish. Only the menu language changes.
+[*]Download the mod. [b]One file[/b], both languages.
 [*]Install it with your mod manager, or drop the [b]r6[/b] folder into your game folder.
 [*]Open the settings, pick who's pulling the trigger and go make some noise.
 [/list]
@@ -113,23 +114,93 @@ Also on the gun range: [url=https://www.nexusmods.com/readyornot/mods/9657]RoN B
 
 [size=5][b][color=#fcee0a]▌ 07 // ESPAÑOL[/color][/b][/size]
 
-[size=4][b][color=#ff2d46]Patea y regresa. Como tú con tu ex.[/color][/b][/size]
+[size=6][b][color=#fcee0a]PATEA Y REGRESA.[/color]
+[color=#ff2d46]COMO TÚ CON TU EX.[/color][/b][/size]
 
-En Night City cada fierro tiene su carácter. Cada bala patea hacia [b]una de ocho direcciones alrededor de donde apuntas[/b] y la mira regresa a casa. Las primeras balas son tuyas; si dejas el dedo puesto, el arma se calienta y cada golpe pega más fuerte que el anterior. Cuentan el tipo de arma, la postura, los perks, los accesorios y la stamina.
+[size=5][b][color=#fcee0a]▌ LA CHAMBA[/color][/b][/size]
+
+En Night City cada fierro tiene su carácter. Ahora lo puedes sentir.
+
+Nada de una mira que sube sin parar ni de patrones que memorizar. Cada disparo patea la vista hacia [b]una de ocho direcciones alrededor de donde apuntas[/b], y luego la mira regresa a casa. Las primeras balas son tuyas. Si dejas el dedo puesto, el arma se calienta y cada golpe pega más fuerte que el anterior, hasta que aflojas.
+
+[i][color=#8a929c]No sabrás para dónde se va. Sabrás que regresa.[/color][/i]
+
+[size=5][b][color=#fcee0a]▌ BAJO EL CROMO[/color][/b][/size]
 
 [list]
-[*][b][color=#ff2d46]MERC NOVATO[/color][/b] (brutal): [i]Primer día en Night City. Cuida tu puntería y cada disparo.[/i]
-[*][b][color=#fcee0a]EDGERUNNER[/color][/b] (de fábrica): [i]Cuídate más del enemigo que de tu arma.[/i]
-[*][b][color=#00e5ff]MERC VETERANO[/color][/b] (suave): [i]Que se cuiden de ti y de tu arma.[/i]
-[*][b][color=#fcee0a]TU BUILD[/color][/b]: [i]A tu modo, tu cromo.[/i]
+[*][b][color=#ff2d46]CALOR[/color][/b]: las ráfagas cortas van juntas; en automático se abre. Suelta el gatillo y se enfría.
+[*][b][color=#ff2d46]CADERA O MIRA[/color][/b]: desde la cadera crece más rápido y más ancho. Rocía en el callejón, apunta para cruzar la calle.
+[*][b][color=#ff2d46]CADA FIERRO ES DISTINTO[/color][/b]: pistolas, revólveres, subfusiles, fusiles, ametralladoras ligeras, fusiles de precisión, francotiradores y escopetas tienen sus propios valores, a partir del recoil original de cada arma.
+[*][b][color=#ff2d46]POSTURA[/color][/b]: 20% menos patada agachado, hasta 30% más en movimiento.
+[*][b][color=#ff2d46]TU V CUENTA[/color][/b]: los perks de recoil, los accesorios y la stamina siguen contando. Tú decides cuánto pesa el cansancio.
 [/list]
 
-Cada preset tiene seis barras que puedes mover y restaurar desde el menú.
+[b][color=#00e5ff]Y LO QUE VEN TUS KIROSHIS[/color][/b]
+[list]
+[*][b]Balas rectas[/b] (opcional): la bala sale justo a donde apunta la mira. Solo el culatazo la desvía. Las escopetas conservan su abanico y las armas inteligentes su forma de disparar.
+[*][b]Golpe de cámara[/b]: la vista se ladea y el FOV empuja con cada disparo. Las escopetas lentas pegan como portazo. Cada efecto tiene su barra y baja hasta 0.
+[*][b]Retícula viva[/b]: se abre con cada culatazo.
+[/list]
 
-[b]Instalación:[/b] necesitas redscript, RED4ext y Mod Settings (con lo que pida su página). Baja [b]un solo[/b] archivo, el de tu idioma, e instálalo con tu gestor de mods o copia la carpeta [b]r6[/b] en la del juego.
+[size=5][b][color=#fcee0a]▌ ¿QUIÉN JALA EL GATILLO?[/color][/b][/size]
 
-[b]Compatibilidad:[/b] probado en la versión 2.51 junto con Shift y Reflex Engine. Faltan por probar el control y las armas inteligentes.
+[size=4][b][color=#ff2d46]MERC NOVATO[/color][/b][/size]  [color=#8a929c]brutal[/color]
+[i]"Primer día en Night City. Cuida tu puntería y cada disparo."[/i]
+[font=Courier New]1.3° primer tiro | 2.2° apuntando | 4.1° cadera[/font]
 
-[b]Código libre (GPL-3.0):[/b] [url=https://github.com/AXC000001/Black-Recoil-Night-City]está en GitHub[/url]. Úsalo, cámbialo y compártelo.
+[size=4][b][color=#fcee0a]EDGERUNNER[/color][/b][/size]  [color=#8a929c]de fábrica[/color]
+[i]"Cuídate más del enemigo que de tu arma."[/i]
+[font=Courier New]0.9° primer tiro | 1.3° apuntando | 2.3° cadera[/font]
+
+[size=4][b][color=#00e5ff]MERC VETERANO[/color][/b][/size]  [color=#8a929c]suave[/color]
+[i]"Que se cuiden de ti y de tu arma."[/i]
+[font=Courier New]0.7° primer tiro | 0.8° apuntando | 1.2° cadera[/font]
+
+[size=4][b][color=#fcee0a]TU BUILD[/color][/b][/size]  [color=#8a929c]100% tuyo[/color]
+[i]"A tu modo, tu cromo."[/i]
+
+[color=#8a929c][size=1]Ajax, quieto y descansado; apuntando y desde la cadera, tras ocho tiros. Calculado en simulación.[/size][/color]
+
+Cada preset tiene [b]seis barras[/b]: fuerza, crecimiento, cansancio, desvío en ráfaga, ladeo y empuje. Muévelas en el menú, descompónlas y restáuralas con un solo botón.
+
+[size=5][b][color=#fcee0a]▌ INSTALA EL CROMO[/color][/b][/size]
+
+[b][color=#00e5ff]Necesario[/color][/b]
+[list]
+[*][url=https://www.nexusmods.com/cyberpunk2077/mods/1511]redscript[/url]
+[*][url=https://www.nexusmods.com/cyberpunk2077/mods/2380]RED4ext[/url]
+[*][url=https://www.nexusmods.com/cyberpunk2077/mods/4885]Mod Settings[/url], con lo que pida su propia página
+[/list]
+[b][color=#00e5ff]Opcional[/color][/b]
+[list]
+[*][url=https://www.nexusmods.com/cyberpunk2077/mods/7780]Codeware[/url]: pone el menú en español si tu juego está en español. Sin él, sale en inglés
+[*][url=https://www.nexusmods.com/cyberpunk2077/mods/31640]Mod Configuration Menu[/url]: también muestra estos ajustes
+[/list]
+
+[list=1]
+[*]Baja el mod. Es [b]un solo archivo[/b] con los dos idiomas.
+[*]Instálalo con tu gestor de mods, o copia la carpeta [b]r6[/b] en la carpeta del juego.
+[*]Abre los ajustes, elige quién jala el gatillo y sal a hacer ruido.
+[/list]
+
+[b]Desinstalar:[/b] quítalo en tu gestor de mods, o borra [font=Courier New]r6/scripts/BlackRecoilNC[/font]. No hace falta un ripperdoc.
+
+[size=5][b][color=#fcee0a]▌ ESCANEO DE COMPATIBILIDAD[/color][/b][/size]
+
+[font=Courier New][color=#00e5ff][b][ OK ][/b][/color][/font] Versión [b]2.51[/b] del juego
+[font=Courier New][color=#00e5ff][b][ OK ][/b][/color][/font] [url=https://www.nexusmods.com/cyberpunk2077/mods/22340]Shift (Dynamic First Person Camera)[/url]
+[font=Courier New][color=#00e5ff][b][ OK ][/b][/color][/font] [url=https://www.nexusmods.com/cyberpunk2077/mods/31017]Reflex Engine[/url]
+[font=Courier New][color=#fcee0a][b][ ?? ][/b][/color][/font] Control y armas inteligentes: sin probar todavía. Cuéntame cómo te va.
+[font=Courier New][color=#ff2d46][b][ !! ][/b][/color][/font] Otros mods que cambien el recoil o la dispersión pueden sumarse a este.
+
+[b]No toca:[/b] enemigos, cuerpo a cuerpo, ametralladoras pesadas, lanzagranadas y armas de vehículos.
+
+[size=5][b][color=#fcee0a]▌ SIN CADENAS CORPO[/color][/b][/size]
+
+Libre y de código abierto con licencia [b]GPL-3.0[/b]. Léelo, cámbialo, compártelo y mantenlo libre. Arasaka lo odia.
+
+[b][url=https://github.com/AXC000001/Black-Recoil-Night-City]>> CONÉCTATE AL CÓDIGO: GitHub[/url][/b]
+
+También en el campo de tiro: [url=https://www.nexusmods.com/readyornot/mods/9657]RoN Black Recoil[/url], el mod de Ready or Not donde nació este recoil.
 
 [center][color=#00e5ff][font=Courier New]> CONNECTION CLOSED. SEE YOU IN THE AFTERLIFE_[/font][/color][/center]
