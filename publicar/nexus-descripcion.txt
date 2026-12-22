@@ -1,0 +1,135 @@
+[center][img]https://raw.githubusercontent.com/AXC000001/Black-Recoil-Night-City/main/publicar/portada.png[/img]
+
+[size=6][b][color=#fcee0a]IT KICKS. IT COMES BACK.[/color]
+[color=#ff2d46]LIKE YOU TO YOUR EX.[/color][/b][/size]
+
+[color=#00e5ff][font=Courier New]> KIROSHI OPTICS ......... [b]ONLINE[/b]
+> SMARTLINK .............. [b]NOT FOUND[/b]
+> RECOIL.SYS ............. [b]OVERWRITTEN[/b]
+> GOOD LUCK, CHOOM_[/font][/color]
+
+[size=3][b][color=#ff2d46]ROOKIE MERC[/color]  //  [color=#fcee0a]EDGERUNNER[/color]  //  [color=#00e5ff]VETERAN MERC[/color]  //  [color=#fcee0a]YOUR BUILD[/color][/b][/size][/center]
+
+[line]
+
+[size=5][b][color=#fcee0a]▌ 01 // THE GIG[/color][/b][/size]
+
+In Night City every iron has a temper. Now you can feel it.
+
+No endless climb, no pattern to memorize. Every shot kicks your view in [b][color=#00e5ff]one of eight directions around the point you are aiming at[/color][/b], and then your sights come home. The first rounds are yours. Keep the trigger down and the weapon heats up: every kick hits harder than the last, until you ease off.
+
+[i][color=#8a929c]You will not know which way it goes. You will know it comes back.[/color][/i]
+
+[line]
+
+[size=5][b][color=#fcee0a]▌ 02 // WHAT'S UNDER THE CHROME[/color][/b][/size]
+
+[list]
+[*][b][color=#ff2d46]HEAT[/color][/b]: short bursts stay tight, full auto opens up. Let go and it cools down.
+[*][b][color=#ff2d46]HIP OR SIGHTS[/color][/b]: from the hip it grows faster and wider. Spray in an alley, aim across the street.
+[*][b][color=#ff2d46]EVERY IRON IS DIFFERENT[/color][/b]: pistols, revolvers, SMGs, rifles, LMGs, precision rifles, snipers and shotguns have their own values, scaled from each weapon's original recoil.
+[*][b][color=#ff2d46]STANCE[/color][/b]: 20% less kick while crouching, up to 30% more on the move.
+[*][b][color=#ff2d46]YOUR V COUNTS[/color][/b]: recoil perks, attachments and stamina still matter. You choose how much fatigue hurts.
+[/list]
+
+[b][color=#00e5ff]AND WHAT YOUR KIROSHIS SEE[/color][/b]
+[list]
+[*][b]Straight bullets[/b] [color=#8a929c](optional)[/color]: rounds go exactly where your sights point. Only the kick throws them off. Shotguns keep their spread and smart weapons keep the way they fire.
+[*][b]Camera punch:[/b] a sharp tilt and FOV push with every shot. Slow shotguns hit like a closing door. Each has its own slider and goes down to 0.
+[*][b]Live crosshair:[/b] it opens with the kick.
+[/list]
+
+[line]
+
+[size=5][b][color=#fcee0a]▌ 03 // WHO'S PULLING THE TRIGGER?[/color][/b][/size]
+
+[size=4][b][color=#ff2d46]ROOKIE MERC[/color][/b][/size]  [color=#8a929c]brutal[/color]
+[i]"First day in Night City. Watch your aim and every shot."[/i]
+[font=Courier New]1.3° first shot | 2.2° aiming | 4.1° hip[/font]
+
+[size=4][b][color=#fcee0a]EDGERUNNER[/color][/b][/size]  [color=#8a929c]default[/color]
+[i]"Watch out for the enemy, not your weapon."[/i]
+[font=Courier New]0.9° first shot | 1.3° aiming | 2.3° hip[/font]
+
+[size=4][b][color=#00e5ff]VETERAN MERC[/color][/b][/size]  [color=#8a929c]smooth[/color]
+[i]"Let them watch out for you and your weapon."[/i]
+[font=Courier New]0.7° first shot | 0.8° aiming | 1.2° hip[/font]
+
+[size=4][b][color=#fcee0a]YOUR BUILD[/color][/b][/size]  [color=#8a929c]100% yours[/color]
+[i]"Your way, your chrome."[/i]
+
+[color=#8a929c][size=1]Ajax, standing still and rested; aiming and hip values after eight shots. From simulation.[/size][/color]
+
+Every preset has [b]six sliders[/b]: strength, growth, fatigue, burst drift, tilt and push. Tune any of them in the menu, wreck it, and restore it with one switch.
+
+[line]
+
+[size=5][b][color=#fcee0a]▌ 04 // INSTALL THE CHROME[/color][/b][/size]
+
+[b][color=#00e5ff]Required[/color][/b]
+[list]
+[*][url=https://www.nexusmods.com/cyberpunk2077/mods/1511]redscript[/url]
+[*][url=https://www.nexusmods.com/cyberpunk2077/mods/2380]RED4ext[/url]
+[*][url=https://www.nexusmods.com/cyberpunk2077/mods/4885]Mod Settings[/url], with whatever its own page asks for
+[/list]
+[b][color=#00e5ff]Optional[/color][/b]
+[list]
+[*][url=https://www.nexusmods.com/cyberpunk2077/mods/31640]Mod Configuration Menu[/url]: also shows these settings
+[/list]
+
+[list=1]
+[*]Download [b]one[/b] file: English or Spanish. Only the menu language changes.
+[*]Install it with your mod manager, or drop the [b]r6[/b] folder into your game folder.
+[*]Open the settings, pick who's pulling the trigger and go make some noise.
+[/list]
+
+[b]Uninstall:[/b] remove it in your mod manager, or delete [font=Courier New]r6/scripts/BlackRecoilNC[/font]. No ripperdoc needed.
+
+[line]
+
+[size=5][b][color=#fcee0a]▌ 05 // COMPATIBILITY SCAN[/color][/b][/size]
+
+[font=Courier New][color=#00e5ff][b][ OK ][/b][/color][/font] Game version [b]2.51[/b]
+[font=Courier New][color=#00e5ff][b][ OK ][/b][/color][/font] [url=https://www.nexusmods.com/cyberpunk2077/mods/22340]Shift (Dynamic First Person Camera)[/url]
+[font=Courier New][color=#00e5ff][b][ OK ][/b][/color][/font] [url=https://www.nexusmods.com/cyberpunk2077/mods/31017]Reflex Engine[/url]
+[font=Courier New][color=#fcee0a][b][ ?? ][/b][/color][/font] Controller and smart weapons: not tested yet. Tell me how it goes.
+[font=Courier New][color=#ff2d46][b][ !! ][/b][/color][/font] Other mods that change recoil or spread may add up with this one.
+
+[b]Not touched:[/b] enemies, melee, heavy machine guns, grenade launchers and vehicle weapons.
+
+[line]
+
+[size=5][b][color=#fcee0a]▌ 06 // NO CORPO STRINGS ATTACHED[/color][/b][/size]
+
+Free and open source under [b]GPL-3.0[/b]. Read it, change it, share it, and keep it free. Arasaka hates this one.
+
+[b][url=https://github.com/AXC000001/Black-Recoil-Night-City]>> JACK INTO THE SOURCE: GitHub[/url][/b]
+
+Also on the gun range: [url=https://www.nexusmods.com/readyornot/mods/9657]RoN Black Recoil[/url], the Ready or Not mod where this recoil was born.
+
+[b]Shout outs:[/b] CD PROJEKT RED for Night City, and the authors of redscript, RED4ext and Mod Settings.
+
+[line]
+
+[size=5][b][color=#fcee0a]▌ 07 // ESPAÑOL[/color][/b][/size]
+
+[size=4][b][color=#ff2d46]Patea y regresa. Como tú con tu ex.[/color][/b][/size]
+
+En Night City cada fierro tiene su carácter. Cada bala patea hacia [b]una de ocho direcciones alrededor de donde apuntas[/b] y la mira regresa a casa. Las primeras balas son tuyas; si dejas el dedo puesto, el arma se calienta y cada golpe pega más fuerte que el anterior. Cuentan el tipo de arma, la postura, los perks, los accesorios y la stamina.
+
+[list]
+[*][b][color=#ff2d46]MERC NOVATO[/color][/b] (brutal): [i]Primer día en Night City. Cuida tu puntería y cada disparo.[/i]
+[*][b][color=#fcee0a]EDGERUNNER[/color][/b] (de fábrica): [i]Cuídate más del enemigo que de tu arma.[/i]
+[*][b][color=#00e5ff]MERC VETERANO[/color][/b] (suave): [i]Que se cuiden de ti y de tu arma.[/i]
+[*][b][color=#fcee0a]TU BUILD[/color][/b]: [i]A tu modo, tu cromo.[/i]
+[/list]
+
+Cada preset tiene seis barras que puedes mover y restaurar desde el menú.
+
+[b]Instalación:[/b] necesitas redscript, RED4ext y Mod Settings (con lo que pida su página). Baja [b]un solo[/b] archivo, el de tu idioma, e instálalo con tu gestor de mods o copia la carpeta [b]r6[/b] en la del juego.
+
+[b]Compatibilidad:[/b] probado en la versión 2.51 junto con Shift y Reflex Engine. Faltan por probar el control y las armas inteligentes.
+
+[b]Código libre (GPL-3.0):[/b] [url=https://github.com/AXC000001/Black-Recoil-Night-City]está en GitHub[/url]. Úsalo, cámbialo y compártelo.
+
+[center][color=#00e5ff][font=Courier New]> CONNECTION CLOSED. SEE YOU IN THE AFTERLIFE_[/font][/color][/center]

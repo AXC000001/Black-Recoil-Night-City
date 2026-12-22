@@ -1,0 +1,20 @@
+# Paquetes que arma herramientas/publicar.py
+publicar/dist/
+__pycache__/
+
+# Grabaciones de prueba (solo se sube la que usa pruebas/duplicado.py)
+pruebas/datos/*
+!pruebas/datos/2026-12-21_A2b_duplicado/
+pruebas/datos/2026-12-21_A2b_duplicado/*
+!pruebas/datos/2026-12-21_A2b_duplicado/fuerza.csv
+
+# Apuntes locales
+DISEÑO.md
+herramientas/xrefs_exe.ps1
+
+# Archivos del juego y de otros mods: nunca se suben
+*.archive
+*.redscripts
+*.exe
+*.dll
+*.zip
