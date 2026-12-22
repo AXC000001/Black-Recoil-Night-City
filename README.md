@@ -8,12 +8,16 @@
 
 A recoil overhaul for **Cyberpunk 2077**: every shot kicks around your point of aim, then your sights come home.
 
+</div>
+
 ```text
 > KIROSHI OPTICS ......... ONLINE
 > SMARTLINK .............. NOT FOUND
 > RECOIL.SYS ............. OVERWRITTEN
 > GOOD LUCK, CHOOM_
 ```
+
+<div align="center">
 
 [![Releases](https://img.shields.io/badge/Download-GitHub%20Releases-fcee0a?style=for-the-badge&labelColor=0b0c12)](https://github.com/AXC000001/Black-Recoil-Night-City/releases/latest)
 [![License](https://img.shields.io/badge/License-GPL--3.0-00e5ff?style=for-the-badge&labelColor=0b0c12)](LICENSE)
