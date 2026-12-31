@@ -341,6 +341,18 @@ public class Ajustes extends ScriptableSystem {
   public let fuerzaAhora: Float;    // por cuánto se multiplica la patada del juego
   public let posturaAhora: Float;
 
+  // Para el modo dev: por qué se soltó el arma la última vez (1 el juego quitó esta, 2 quitó otra, 3 la
+  // stamina llegó con otra, 4 se retomó mientras se guardaba) y cuántas veces hubo que retomarla
+  public let motivo: Int32;
+  public let retomadas: Int32;
+
+  public func Soltar(motivo: Int32) -> Void {
+    if this.mano.Hay() {
+      this.motivo = motivo;
+    };
+    this.mano.Soltar();
+  }
+
   // Cuántas veces cada escritura del ladeo encontró la cámara reescrita por otro mod
   public let reescritoEstado: Int32;
   public let reescritoAviso: Int32;

@@ -22,7 +22,7 @@ end
 local nada = function() return {} end
 local opciones = { ladeo = 3.5, empuje = 1.7, balasRectas = true, fuerza = 100, desvio = 50, reticula = 100, crece = 100, cansancio = 60, nombre = "Edgerunner", Cargar = function() end }
 local preset = 1
-local script = { reescritoEstado = 4, posturaAhora = 1.3,
+local script = { retomadas = 0, motivo = 0, reescritoEstado = 4, posturaAhora = 1.3,
     perfil = { nombre = "Fusil", ciclo = 0.133, subida = 0.05, vuelta = 0.14 }, reescritoAviso = 0, opciones = opciones, valores = opciones,
     ProbarPreset = function(_, n) preset = n end, ProbarBarras = function() end, ladeoAhora = 3, empujeAhora = 1, fuerzaAhora = 1.5, calorAhora = 0.5 }
 local mover
@@ -113,6 +113,11 @@ assert(archivos["camara.csv"].s:find("3.0000,59.0000,3.0000,1.0000,3.5000,1.7000
 mover = 6; cuadro(); mover = nil
 assert(opciones.ladeo == 6 and opciones.empuje == 1.7 and opciones.balasRectas == true, "el control de ladeo no funciona")
 assert(preset == 3, "mover una barra no pasa a Tu build")
+
+-- Cada arma retomada se anota una vez, con su motivo
+script.retomadas, script.motivo = 1, 2; cuadro(); cuadro()
+local _, veces = archivos["retomar.csv"].s:gsub("Items.Preset_Ajax_Default,1,2", "")
+assert(veces == 1, "retomar.csv mal: " .. veces)
 
 local _, lineas = archivos["dispersion.csv"].s:gsub("\n", "")
 assert(lineas == 41, "dispersion.csv: " .. lineas .. " lineas")

@@ -12,6 +12,7 @@
 --   fuerza.csv    por cada bala, patada del juego y por cuánto la multiplica el mod
 --   arma.csv      por cada bala, categoría que el mod le dio al arma, postura y tiempos
 --   ladeo.csv     ladeo visto y pedido, y qué repaso encontró la cámara reescrita por otro mod
+--   retomar.csv  cada vez que el juego soltó el arma en la mano y el mod la retomó, y por qué
 --   camara.csv    en esos cuadros, ladeo y FOV que se ven y los que pide el mod
 local Medidor = require("medir")
 
@@ -28,7 +29,8 @@ local APUNTANDO = 6      -- gamePSMUpperBodyStates.Aim
 
 local t, sesion = 0, ""
 local dev, consola, dibujo = false, false, true
-local fDisparos, fMuestras, fCamara, fDispersion, fFuerza, fLadeo, fArma
+local fDisparos, fMuestras, fCamara, fDispersion, fFuerza, fLadeo, fArma, fRetomar
+local retomadas
 local armaId, municion, armaNombre, stats
 local ultimoDisparo, ultimoVolcado, ultimaLectura = -99, 0, -99
 local balas, cuenta, total = {}, {}, 0
@@ -108,6 +110,15 @@ local function paso()
     local arma = jugador and ScriptedPuppet.GetActiveWeapon(jugador)
     if not arma then soltarArma(); return end
 
+    local s = ajustes()
+    if s and s.retomadas ~= retomadas then
+        if retomadas and fRetomar then
+            fRetomar:write(table.concat({ sesion, num(t), TDBID.ToStringDEBUG(arma:GetItemID().id),
+                s.retomadas, s.motivo }, ","), "\n")
+        end
+        retomadas = s.retomadas
+    end
+
     local v = Game.GetCameraSystem():GetActiveCameraForward()
     local arriba, rumbo = Medidor.aGrados(v.x, v.y, v.z)
     local ahora = arma:GetSharedData():GetUint(Game.GetAllBlackboardDefs().Weapon.MagazineAmmoCount)
@@ -169,7 +180,9 @@ local function apagar()
     if fFuerza then fFuerza:close() end
     if fLadeo then fLadeo:close() end
     if fArma then fArma:close() end
-    dev, fDisparos, fMuestras, fCamara, fDispersion, fFuerza, fLadeo, fArma = false, nil, nil, nil, nil, nil, nil, nil
+    if fRetomar then fRetomar:close() end
+    retomadas = nil
+    dev, fDisparos, fMuestras, fCamara, fDispersion, fFuerza, fLadeo, fArma, fRetomar = false, nil, nil, nil, nil, nil, nil, nil, nil
 end
 
 local function prender()
@@ -184,6 +197,7 @@ local function prender()
     fDispersion = abrir("dispersion.csv", "sesion,t,modo,municion," .. table.concat(DISPERSION, ","))
     fArma = abrir("arma.csv", "sesion,t,arma,categoria,modo,postura,ciclo,subida,vuelta,ads_aparte,preset,crece,cansancio")
     fLadeo = abrir("ladeo.csv", "sesion,t,ladeo,ladeo_pedido,reescrito_consola,reescrito_estado,reescrito_aviso")
+    fRetomar = abrir("retomar.csv", "sesion,t,arma,retomadas,motivo")
     fMuestras = abrir("muestras.csv", "sesion,t,arriba,rumbo,municion")
     fCamara = abrir("camara.csv", "sesion,t,ladeo,fov,ladeo_pedido,empuje_pedido,ajuste_ladeo,ajuste_empuje,municion")
 end
@@ -222,6 +236,7 @@ registerForEvent("onUpdate", function(dt)
         if fFuerza then fFuerza:flush() end
         if fLadeo then fLadeo:flush() end
         if fArma then fArma:flush() end
+        if fRetomar then fRetomar:flush() end
     end
 end)
 

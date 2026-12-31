@@ -23,9 +23,9 @@ public abstract class Direcciones {
     if !IsDefined(ajustes) {
       return;
     };
+    ajustes.calor.Lista(arma);
     if ajustes.mano.Tomar(arma) {
       ajustes.perfil = Perfil.De(arma, ajustes.mano);
-      ajustes.calor.Vaciar();
     };
     let perfil: ref<Perfil> = ajustes.perfil;
     if !IsDefined(perfil) {
@@ -77,8 +77,9 @@ public func OnAttach() -> Void {
 public func RemoveHandlingModifiersFromWeapon(equippedRightHandWeapon: wref<WeaponObject>) -> Void {
   wrappedMethod(equippedRightHandWeapon);
   this.BrncSoltar();
+  // Se suelta aunque sea por otra arma: si la nuestra sigue en la mano, Calor.Revisar la retoma
   let ajustes: ref<Ajustes> = Ajustes.Dame(this.m_player.GetGame());
   if IsDefined(ajustes) {
-    ajustes.mano.Soltar();
+    ajustes.Soltar(IsDefined(equippedRightHandWeapon) && Equals(equippedRightHandWeapon.GetEntityID(), ajustes.mano.Entidad()) ? 1 : 2);
   };
 }

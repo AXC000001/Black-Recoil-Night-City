@@ -104,7 +104,7 @@ private func UpdateModifier(statsSystem: ref<StatsSystem>, newValue: Float, righ
     this.BrncSoltar();
     let ajustes: ref<Ajustes> = Ajustes.Dame(this.m_player.GetGame());
     if IsDefined(ajustes) {
-      ajustes.mano.Soltar();
+      ajustes.Soltar(3);
     };
   };
   if PlayerWeaponHandlingModifiers.BrncEsPatada(modifier.statType) {

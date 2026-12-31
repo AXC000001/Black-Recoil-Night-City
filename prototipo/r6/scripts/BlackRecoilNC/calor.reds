@@ -16,11 +16,53 @@ public class Calor extends DelayCallback {
   private let pedido: Float;
   private let apuntaba: Bool;
   private let postura: Float = 1.0;
+  private let arma: wref<WeaponObject>;   // la última lista para tirar; el juego la destruye al guardarla
+  private let retomada: Bool;    // se la volvió a poner Revisar y aún no ha vuelto a tirar
   private let version: Int32;    // la de Valores con la que se calculó la última fuerza
 
-  // Arma nueva en la mano: empieza fría
-  public func Vaciar() -> Void {
-    this.calor = 0.0;
+  // Arma lista o bala disparada. Una nueva empieza fría; retomar la misma no la enfría
+  public func Lista(arma: ref<WeaponObject>) -> Void {
+    if !IsDefined(this.arma) || NotEquals(this.arma.GetEntityID(), arma.GetEntityID()) {
+      this.calor = 0.0;
+    };
+    this.arma = arma;
+    this.retomada = false;
+  }
+
+  // El juego manda soltar los modificadores también al vaciar la mano izquierda, al guardar el arma
+  // anterior con la nueva ya lista, o con un aviso de stamina a destiempo. Si el arma sigue en la mano se
+  // vuelve a tomar; sin esto la siguiente bala salía sin nada del mod (2026-12-22, ver pruebas/soltar.py).
+  private func Revisar() -> Void {
+    let tiene: Bool = this.EnLaMano();
+    if this.ajustes.mano.Hay() {
+      // Se retomó justo mientras se guardaba: el juego ya no va a avisar otra vez
+      if this.retomada && !tiene {
+        this.retomada = false;
+        this.jugador.GetPlayerWeaponHandler().BrncSoltar();
+        this.ajustes.Soltar(4);
+      };
+      return;
+    };
+    this.retomada = false;
+    if tiene {
+      Direcciones.Preparar(this.arma, this.jugador, false);
+      this.retomada = true;
+      this.ajustes.retomadas += 1;
+    };
+  }
+
+  private func EnLaMano() -> Bool {
+    if !IsDefined(this.arma) {
+      return false;
+    };
+    let ranuras: ref<TransactionSystem> = GameInstance.GetTransactionSystem(this.jugador.GetGame());
+    let id: EntityID = this.arma.GetEntityID();
+    let derecha: ref<ItemObject> = ranuras.GetItemInSlot(this.jugador, t"AttachmentSlots.WeaponRight");
+    if IsDefined(derecha) && Equals(derecha.GetEntityID(), id) {
+      return true;
+    };
+    let izquierda: ref<ItemObject> = ranuras.GetItemInSlot(this.jugador, t"AttachmentSlots.WeaponLeft");
+    return IsDefined(izquierda) && Equals(izquierda.GetEntityID(), id);
   }
 
   // Bala disparada (disparo = true) o cambio de algo: deja puesta la fuerza de la siguiente
@@ -57,7 +99,13 @@ public class Calor extends DelayCallback {
 
   // En cada cuadro con un arma del mod: solo hace algo al apuntar, agacharse o cambiar de paso
   public func Vigilar() -> Void {
-    if !IsDefined(this.ajustes.perfil) || !this.ajustes.mano.Hay() || !IsDefined(this.jugador) {
+    if !IsDefined(this.jugador) {
+      return;
+    };
+    if !this.ajustes.mano.Hay() || this.retomada {
+      this.Revisar();
+    };
+    if !IsDefined(this.ajustes.perfil) || !this.ajustes.mano.Hay() {
       return;
     };
     this.ajustes.valores.Cargar(this.ajustes.opciones);   // por si cambió el menú
@@ -70,7 +118,12 @@ public class Calor extends DelayCallback {
     this.vigila = false;
     if IsDefined(this.ajustes) && IsDefined(this.jugador) {
       this.ajustes.Atender();
+      this.Revisar();
       this.Actualizar(false);
+      // Sin nada puesto Actualizar no lo pide: hay que seguir mirando mientras exista el arma
+      if !this.vigila && IsDefined(this.arma) {
+        this.Pedir();
+      };
     };
   }
 
