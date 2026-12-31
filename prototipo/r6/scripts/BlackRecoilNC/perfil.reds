@@ -21,14 +21,19 @@ public class Perfil {
   private let calorMira: Float;         // lo que calienta cada bala apuntando
   private let calor: Float;             // desde la cadera
   public let enfria: Float;             // por segundo
-  public let ladeo: Float = 1.0;        // respecto al fusil
+  private let ladeoTipo: Float = 1.0;   // los de su clase, respecto al fusil
+  private let empujeTipo: Float = 1.0;
+  public let ladeo: Float = 1.0;        // con la potencia y la cadencia de esta arma
   public let empuje: Float = 1.0;
+  private let potencia: Float = 1.0;    // respecto al arma típica de su clase, de 0.8 a 1.25
   private let suelto: Float;            // cuánto más pega un tiro suelto, en veces 'minimo'
   private let lento: Float;             // 0 en las automáticas, 1 con medio segundo entre tiros, 1.75 como mucho
   public let golpe: Float = 0.2;        // lo que dura la sacudida de cámara, en segundos
   public let pico: Float = 0.5;         // en qué parte de ese tiempo llega a lo más alto
   public let rectas: Bool;              // si se le puede quitar la dispersión
   public let pareja: Float = 1.0;       // cuánto le falta a la patada mínima para igualar a la máxima
+  private let gatillo: gamedataTriggerMode;
+  private let cadencia: Float;          // el CycleTime del juego con el que se calcularon los tiempos
   public let ciclo: Float;              // segundos entre balas
   public let subida: Float;             // lo que tarda la patada en llegar arriba
   public let vuelta: Float = 0.3;       // lo que tarda en volver, con el desvío a la mitad
@@ -69,7 +74,7 @@ public class Perfil {
       default:
         return null;
     };
-    p.Tiempos(mano, arma.GetWeaponRecord().PrimaryTriggerMode().Type());
+    p.gatillo = arma.GetWeaponRecord().PrimaryTriggerMode().Type();
     // Varios perdigones: la dispersión es su abanico. Inteligentes: es como salen sus balas guiadas
     p.rectas = mano.Stat(gamedataStatType.ProjectilesPerShot) < 1.5
       && NotEquals(RPGManager.GetWeaponEvolution(arma.GetItemID()), gamedataWeaponEvolution.Smart);
@@ -80,8 +85,9 @@ public class Perfil {
       mayor = mayor / (cansancio > 0.0 ? cansancio : 1.0);
       let potencia: Float = mayor / p.referencia;
       p.referencia = mayor / ClampF(potencia, 0.6, 1.6);
-      p.Pesar(ClampF(potencia, 0.8, 1.25));
+      p.potencia = ClampF(potencia, 0.8, 1.25);
     };
+    p.Cadencia(mano);
     return p;
   }
 
@@ -100,19 +106,33 @@ public class Perfil {
   }
 
   private func Camara(ladeo: Float, empuje: Float) -> Void {
-    this.ladeo = ladeo;
-    this.empuje = empuje;
+    this.ladeoTipo = ladeo;
+    this.empujeTipo = empuje;
   }
 
   private func Suelto(suelto: Float) -> Void {
     this.suelto = suelto;
   }
 
+  // Recalcula los tiempos si el juego cambió la cadencia, y dice si lo hizo: la Hercules tira más lento apuntando,
+  // y algunos perks aceleran el arma un rato
+  public func Cadencia(mano: ref<EnMano>) -> Bool {
+    let ahora: Float = mano.Stat(gamedataStatType.CycleTime);
+    if this.ciclo > 0.0 && AbsF(ahora - this.cadencia) < 0.001 {
+      return false;
+    };
+    this.cadencia = ahora;
+    this.Tiempos(mano);
+    this.Pesar();
+    return true;
+  }
+
   // La cámara crece con la potencia del arma, como en RoN, y con lo lento que tira. En los tiros sueltos llega
   // arriba en 0.07 s y vuelve más despacio: un golpe se siente fuerte si llega rápido, no si dura más.
-  private func Pesar(potencia: Float) -> Void {
-    this.ladeo = MinF(this.ladeo * potencia * (1.0 + 0.2 * this.lento), 2.7);
-    this.empuje = MinF(this.empuje * potencia * (1.0 + 0.5 * this.lento), 3.0);
+  private func Pesar() -> Void {
+    this.ladeo = MinF(this.ladeoTipo * this.potencia * (1.0 + 0.2 * this.lento), 2.7);
+    this.empuje = MinF(this.empujeTipo * this.potencia * (1.0 + 0.5 * this.lento), 3.0);
+    this.pico = 0.5;
     if this.lento > 0.5 {
       this.golpe = 0.2 + 0.15 * MinF(this.lento / 1.4, 1.0);
       this.pico = 0.07 / this.golpe;
@@ -121,8 +141,8 @@ public class Perfil {
 
   // La mira sube en 0.05 s y vuelve en 0.3 en todas las armas, como en RoN. En las muy rápidas tiene que
   // haber subido antes de la siguiente bala.
-  private func Tiempos(mano: ref<EnMano>, gatillo: gamedataTriggerMode) -> Void {
-    this.ciclo = mano.Stat(gamedataStatType.CycleTime);
+  private func Tiempos(mano: ref<EnMano>) -> Void {
+    this.ciclo = this.cadencia;
     this.Rafaga(mano, gamedataStatType.NumShotsInBurst, gamedataStatType.CycleTime_Burst);
     this.Rafaga(mano, gamedataStatType.NumShotsInBurstSecondary, gamedataStatType.CycleTime_BurstSecondary);
     this.ciclo = MaxF(this.ciclo, 0.04);
@@ -131,7 +151,7 @@ public class Perfil {
     this.golpe = ClampF(this.ciclo, 0.06, 0.2);
     // Tiro a tiro manda el dedo: medido, unos 0.35 s entre tiros aunque el arma permita más
     let ritmo: Float = this.ciclo;
-    if ritmo > 0.15 && (Equals(gatillo, gamedataTriggerMode.SemiAuto) || Equals(gatillo, gamedataTriggerMode.Charge)) {
+    if ritmo > 0.15 && (Equals(this.gatillo, gamedataTriggerMode.SemiAuto) || Equals(this.gatillo, gamedataTriggerMode.Charge)) {
       ritmo = MaxF(ritmo, 0.33);
     };
     this.lento = MinF(SqrtF(MaxF(ritmo - 0.14, 0.0) / 0.36), 1.75);

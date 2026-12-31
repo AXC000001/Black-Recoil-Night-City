@@ -55,8 +55,8 @@ public class Calor extends DelayCallback {
     return this.golpe.Lejos() * escala;
   }
 
-  // Deja puesta la siguiente bala. Lo que no cambia de una a otra se repasa con arma nueva, al mover el menú
-  // y una vez por segundo, por si un perk o un accesorio lo movió
+  // Deja puesta la siguiente bala. Lo que no cambia de una a otra se repasa con arma nueva, al mover el menú,
+  // si cambia la cadencia y una vez por segundo, por si un perk o un accesorio lo movió
   public func Actualizar(nueva: Bool) -> Void {
     let perfil: ref<Perfil> = this.ajustes.perfil;
     let mano: ref<EnMano> = this.ajustes.mano;
@@ -71,7 +71,7 @@ public class Calor extends DelayCallback {
     let valores: ref<Valores> = this.ajustes.valores;
     valores.Cargar(this.ajustes.opciones);
     let rectas: Bool = this.ajustes.Rectas();
-    if nueva || ahora - this.fijado > 1.0 || valores.version != this.version || NotEquals(rectas, this.rectas) {
+    if perfil.Cadencia(mano) || nueva || ahora - this.fijado > 1.0 || valores.version != this.version || NotEquals(rectas, this.rectas) {
       this.version = valores.version;
       this.rectas = rectas;
       this.fijado = ahora;
