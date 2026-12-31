@@ -10,6 +10,7 @@
 //              armas.reds        lo propio de cada arma: calibre y manejo
 //              calor.reds        calor y postura     patada.reds      escribe la fuerza en el arma
 //              enmano.reds       lo puesto en el arma   dispersion.reds  balas rectas
+//              enchufe.reds      la ayuda del cromo, si está el mod opcional (carpeta cromo)
 //   Visual     camara.reds       ladeo y empuje      reticula.reds    apertura de la retícula
 //   Pruebas    dev.reds          mediciones          armero.reds     presta armas (no van en la versión pública)
 //

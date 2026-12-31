@@ -64,16 +64,17 @@ def sortear(peor=.4):
 
 def subida(ciclo): return min(.05, ciclo * .6)
 
-def mod(c, patada, ciclo, mira, n, fuerza=100, crece=100, desvio=50, cansa=None, vuelta=.3, tarda=.008, error=0, lento=0):
+def mod(c, patada, ciclo, mira, n, fuerza=100, crece=100, desvio=50, cansa=None, vuelta=.3, tarda=.008, error=0, lento=0, cromo=(1, 1, 1)):
     """(picos, dónde está la mira al salir cada bala) en grados. patada: la del juego sin cansancio.
     cansa(i): por cuánto la multiplica la stamina. error: en cuánto se equivoca queda() respecto al juego.
-    lento: ver lento(); en 0 es la curva de RoN sin el peso del tiro suelto."""
+    lento: ver lento(); en 0 es la curva de RoN sin el peso del tiro suelto.
+    cromo: patada, trepa y vuelta de Ayuda (enchufe.reds)."""
     ref = patada / min(1.6, max(.5, patada / c.referencia))
-    vuelta *= c.vuelve * (.5 + desvio / 100)
+    vuelta *= c.vuelve * (.5 + desvio / 100) * cromo[2]
     q = x = y = px = py = 0; picos, antes = [], []
     for i in range(n):
         resto = queda((ciclo - subida(ciclo)) / vuelta) if i else 0            # lo que el mod descuenta
-        d = .625 * (c.minimo * (1 + c.suelto * lento) + (c.tope(mira) - c.minimo) * q * c.trepa * crece / 100) / ref * fuerza / 100
+        d = .625 * (c.minimo * (1 + c.suelto * lento) + (c.tope(mira) - c.minimo) * q * c.trepa * cromo[1] * crece / 100) * cromo[0] / ref * fuerza / 100
         dx, dy = sortear(.4 + .3 * min(lento, 1)); gx, gy = dx * d - px * resto, dy * d - py * resto
         px, py = px * resto + gx, py * resto + gy
         t = ciclo + random.uniform(0, 2 * tarda)                                # lo que hace el juego

@@ -18,7 +18,7 @@ def mods(g):
     return o
 def cadena(n):
     c=[]
-    while n in rec: c.append(n); n=rec[n][0]
+    while n in rec and n not in c: c.append(n); n=rec[n][0]   # hay fichas que heredan de otra con su mismo nombre
     return c
 def valores(n):
     v={}; grupos=[]

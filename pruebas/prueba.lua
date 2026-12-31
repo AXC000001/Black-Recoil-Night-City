@@ -29,8 +29,13 @@ medido.Armero = function() return { Dar = function(_, _, id) dadas[#dadas + 1] =
     Prestadas = function() return #dadas end, Devolver = function() devueltas = devueltas + 1 end } end
 local boton, escrito
 local script = { dev = medido,
-    perfil = { nombre = "Fusil", ciclo = 0.133, subida = 0.05, vuelta = 0.14 }, opciones = opciones, valores = opciones,
+    perfil = { nombre = "Fusil", ciclo = 0.133, subida = 0.05, vuelta = 0.14,
+        ayuda = { patada = 0.81, camara = 0.905, trepa = 0.925, vuelta = 0.9, mueve = 0.33 } }, opciones = opciones, valores = opciones,
     ProbarPreset = function(_, n) preset = n end, ProbarBarras = function() end }
+local fingido, hackeos
+local cromo = { fingir = false, Lista = function() return "StrongArms CatPaws" end,
+    Fingir = function(s, p) s.fingir = true; fingido = p end, Hackear = function() hackeos = (hackeos or 0) + 1 end }
+local conCromo = false
 local mover
 gamedataStatType = setmetatable({}, { __index = function(_, k) return k end })
 gamedataStatPoolType = { Stamina = "Stamina" }
@@ -48,7 +53,7 @@ Game = {
         GetActiveCameraUp = function() return { z = math.cos(math.rad(3)) } end,
         GetActiveCameraFOV = function() return 59 end } end,
     GetScriptableSystemsContainer = function() return { Get = function(_, n)
-        return n == "BlackRecoilNC.Ajustes" and script or nil end } end,
+        return n == "BlackRecoilNC.Ajustes" and script or n == "BlackRecoilNC.Cromo.Cromo" and conCromo and cromo or nil end } end,
     GetStatsSystem = function() return { GetStatValue = function(_, _, s) return s == "RecoilAngle" and 360 or 1 end } end,
     GetStatPoolsSystem = function() return { GetStatPoolValue = function() return 80 end } end,
     GetAllBlackboardDefs = function() return { Weapon = {}, PlayerStateMachine = {} } end,
@@ -135,6 +140,22 @@ assert(#dadas == 6, "se dieron de mas: " .. #dadas)
 boton = "^Devolver"; cuadro(); boton = nil
 assert(devueltas == 1, "no devuelve")
 
+-- Sin el mod opcional no hay nada del cromo; con él, cada botón finge su pieza y cada bala dice la ayuda
+boton = "^Gorila$"; cuadro(); boton = nil
+assert(not fingido and not archivos["cromo.csv"].s:find("StrongArms"), "cromo sin el mod opcional")
+conCromo = true
+for nombre, familia in pairs({ ["^Gorila$"] = "StrongArms", ["^Titanio$"] = "TitaniumInfusedBones", ["^Salto_cargado$"] = "ReinforcedMuscles" }) do
+    boton = nombre; cuadro(); boton = nil
+    assert(fingido == familia, nombre .. " fingio " .. tostring(fingido))
+end
+boton = "^Que me hackeen"; cuadro(); boton = nil
+assert(hackeos == 1 and cromo.fingir, "no hackea")
+boton = "^Volver a mi cromo$"; cuadro(); boton = nil
+assert(cromo.fingir == false, "no vuelve al cromo de V")
+municion = municion - 1; for _ = 1, 90 do cuadro() end
+assert(archivos["cromo.csv"].s:find("ads,0.8100,0.9050,0.9250,0.9000,0.3300,StrongArms CatPaws\n", 1, true), "cromo.csv mal")
+conCromo = false
+
 -- Cada arma retomada se anota una vez, con su motivo
 medido.retomadas, medido.motivo = 1, 2; cuadro(); cuadro()
 local _, veces = archivos["retomar.csv"].s:gsub("Items.Preset_Ajax_Default,1,2", "")
@@ -146,7 +167,7 @@ _, veces = archivos["golpe.csv"].s:gsub(",1,0.7000,%-0.2000,0.6000\n", "")
 assert(veces == 1, "golpe.csv mal: " .. veces)
 
 local _, lineas = archivos["dispersion.csv"].s:gsub("\n", "")
-assert(lineas == 41, "dispersion.csv: " .. lineas .. " lineas")
+assert(lineas == 42, "dispersion.csv: " .. lineas .. " lineas")
 
 assert(archivos["fuerza.csv"].s:find("80.0000,1.0000,1.5000,0.5000,100.0000,50.0000", 1, true), "fuerza.csv mal")
 

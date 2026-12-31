@@ -47,7 +47,7 @@ public class Sacudida extends DelayCallback {
   private func Empezar(ajustes: ref<Ajustes>) -> Void {
     this.lado = -this.lado;
     // Como en RoN, con el calor al máximo se siente un 30% más
-    let extra: Float = 1.0 + 0.3 * ajustes.calor.calor;
+    let extra: Float = (1.0 + 0.3 * ajustes.calor.calor) * ajustes.perfil.ayuda.camara;
     this.ladeo = ajustes.valores.ladeo * ajustes.perfil.ladeo * extra * this.lado;
     this.empuje = ajustes.valores.empuje * ajustes.perfil.empuje * extra;
     this.ladeoPrevio = this.ladeoPuesto;

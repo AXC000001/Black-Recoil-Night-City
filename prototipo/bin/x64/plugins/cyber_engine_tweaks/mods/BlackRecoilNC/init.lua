@@ -14,6 +14,7 @@
 --   ladeo.csv     ladeo visto y pedido, y qué repaso encontró la cámara reescrita por otro mod
 --   golpe.csv     por cada bala, a dónde debía llegar la mira y cuánto del golpe anterior se descontó
 --   retomar.csv   cada vez que el juego soltó el arma en la mano y el mod la retomó, y por qué
+--   cromo.csv     por cada bala, el cromo que cuenta y su ayuda, si está el mod opcional
 --   camara.csv    en esos cuadros, ladeo y FOV que se ven y los que pide el mod
 local Medidor = require("medir")
 
@@ -55,6 +56,7 @@ local CABECERAS = {
     golpe = "sesion,t,bala,meta_arriba,meta_izquierda,resto",
     ladeo = "sesion,t,ladeo,ladeo_pedido,reescrito_consola,reescrito_estado,reescrito_aviso",
     retomar = "sesion,t,arma,retomadas,motivo",
+    cromo = "sesion,t,arma,modo,patada,camara,trepa,vuelta,mueve,piezas",
     camara = "sesion,t,ladeo,fov,ladeo_pedido,empuje_pedido,ajuste_ladeo,ajuste_empuje,municion",
 }
 
@@ -96,6 +98,11 @@ local medidor = Medidor.nuevo(function(d)
         escribir("arma", { sesion, num(d.t), d.arma, d.categoria, modo, num(d.postura), num(d.ciclo), num(d.subida),
             num(d.vuelta), num(d.stats.RecoilUseDifferentStatsInADS), d.preset, num(d.opCrece), num(d.opCansancio) })
     end
+    if d.piezas then
+        local y = d.ayuda
+        escribir("cromo", { sesion, num(d.t), d.arma, modo, num(y.patada), num(y.camara), num(y.trepa), num(y.vuelta),
+            num(y.mueve), d.piezas })
+    end
     escribir("dispersion", conStats({ sesion, num(d.t), modo, d.municion }, DISPERSION, d.stats))
 end)
 
@@ -115,6 +122,11 @@ end
 -- El centro del mod (ajustes.reds); en su campo dev está lo que se mide (dev.reds)
 local function ajustes()
     return Game.GetScriptableSystemsContainer():Get("BlackRecoilNC.Ajustes")
+end
+
+-- El mod opcional (carpeta cromo); nil si no está instalado
+local function cromo()
+    return Game.GetScriptableSystemsContainer():Get("BlackRecoilNC.Cromo.Cromo")
 end
 
 local function soltarArma()
@@ -158,8 +170,9 @@ local function paso()
     medidor:cuadro(t, arriba, rumbo)
     if ahora < municion then
         stats = leerStats(arma)
-        local p = a and a.perfil
+        local p, c = a and a.perfil, cromo()
         medidor:disparo(t, {
+            ayuda = p and p.ayuda, piezas = p and c and c:Lista(),
             categoria = p and p.nombre, postura = m and m.posturaAhora,
             ciclo = p and p.ciclo, subida = p and p.subida, vuelta = p and p.vuelta,
             fuerzaMod = m and m.fuerzaAhora, calor = m and m.calorAhora,
@@ -331,11 +344,45 @@ local function armero()
     if dicho then ImGui.Text(dicho) end
 end
 
+-- Fingir no toca el cromo de V: el mod lo cuenta como puesto hasta volver al real o recargar la partida
+local CROMO = {
+    { "Brazos", "Gorila=StrongArms Mantis=MantisBlades Lanzador=ProjectileLauncher Monocable=NanoWires Johnny=Johnny" },
+    { "Esqueleto", "Titanio=TitaniumInfusedBones Articulaciones=BionicJoints" },
+    { "Piernas", "Lynx=CatPaws Jenkins=JenkinsTendons Leeroy=IconicJenkinsTendons Doble_salto=BoostedTendons Salto_cargado=ReinforcedMuscles" },
+}
+
+local function probarCromo()
+    local c = cromo()
+    if not c or not ImGui.CollapsingHeader("Probar cromo") then return end
+    for _, grupo in ipairs(CROMO) do
+        ImGui.Text(grupo[1])
+        for nombre, familia in grupo[2]:gmatch("([^=%s]+)=(%S+)") do
+            ImGui.SameLine()
+            if ImGui.Button(nombre) then c:Fingir(familia) end
+        end
+    end
+    if ImGui.Button("Que me hackeen (12 s)") then c:Hackear(Game.GetPlayer()) end
+    if c.fingir then
+        ImGui.SameLine()
+        if ImGui.Button("Volver a mi cromo") then c.fingir = false end
+    end
+    local lista = c:Lista()
+    ImGui.Text((c.fingir and "Fingido: " or "V trae: ") .. (lista ~= "" and lista or "nada que cuente"))
+    local p = ajustes().perfil
+    if p then
+        local y = p.ayuda
+        ImGui.Text(string.format("Patada x%.2f   camara x%.2f   trepa x%.2f   vuelta x%.2f   moverse x%.2f",
+            y.patada, y.camara, y.trepa, y.vuelta, y.mueve))
+    end
+end
+
 local function panelDev()
     local bien, fallo = pcall(controles)
     if not bien then aviso = "Controles: " .. tostring(fallo) end
     bien, fallo = pcall(armero)
     if not bien then aviso = "Armas: " .. tostring(fallo) end
+    bien, fallo = pcall(probarCromo)
+    if not bien then aviso = "Cromo: " .. tostring(fallo) end
     ImGui.Text(armaId and tostring(armaNombre) or "Sin arma en la mano")
     local a = ajustes()
     if armaId and a then

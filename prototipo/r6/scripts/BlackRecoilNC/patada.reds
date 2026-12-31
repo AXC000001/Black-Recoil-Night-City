@@ -55,6 +55,15 @@ public func BrncPatada(arma: EntityID, fuerza: Float, pareja: Float, parte: Floa
   };
 }
 
+// La patada que el juego le da al arma, a partir de la que tiene ahora: sin lo nuestro ni el cansancio
+@addMethod(PlayerWeaponHandlingModifiers)
+public func BrncDelJuego(arma: EntityID, patada: Float) -> Float {
+  let puesto: Float = this.brncHay && Equals(this.brncArma, arma)
+    ? this.BrncCansado(this.brncCansancio) * this.brncFuerza
+    : this.brncCansancio;
+  return puesto > 0.0 ? patada / puesto : patada;
+}
+
 // Por cuánto multiplica ahora el cansancio la patada del arma en la mano; 0 si el juego aún no ha avisado
 @addMethod(PlayerWeaponHandlingModifiers)
 public func BrncCansancio() -> Float {

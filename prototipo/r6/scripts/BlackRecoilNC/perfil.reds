@@ -28,6 +28,9 @@ public class Perfil {
   private let potencia: Float = 1.0;    // respecto al arma típica de su clase, de 0.7 a 1.4
   private let trepa: Float = 1.0;       // cuánto crece al tirar seguido, respecto a su clase
   private let serie: Float;             // la patada del arma de serie, si está en armas.reds
+  private let calibre: Float = 1.0;     // y con cuánta fuerza pega, respecto a su clase
+  private let tipo: gamedataItemType;
+  public let ayuda: ref<Ayuda>;         // la del cromo de V
   private let arma: wref<WeaponObject>;
   private let suelto: Float;            // cuánto más pega un tiro suelto, en veces 'minimo'
   private let lento: Float;             // 0 en las automáticas, 1 con medio segundo entre tiros, 1.75 como mucho
@@ -44,8 +47,10 @@ public class Perfil {
   // cansancio: por cuánto tiene multiplicada la patada ahora; sacar un arma cansado no la hace más potente
   public static func De(arma: ref<WeaponObject>, mano: ref<EnMano>, cansancio: Float) -> ref<Perfil> {
     let p: ref<Perfil> = new Perfil();
+    p.ayuda = new Ayuda();
+    p.tipo = WeaponObject.GetWeaponType(arma.GetItemID());
     //                              referencia minimo apuntar cadera     calor: mira cadera enfría      ladeo empuje  tiro suelto
-    switch WeaponObject.GetWeaponType(arma.GetItemID()) {
+    switch p.tipo {
       case gamedataItemType.Wea_Handgun:
         p.Curva("Pistola", 1.8, 0.90, 2.35, 3.80);              p.Calienta(0.24, 0.34, 0.42); p.Camara(1.4, 1.25); p.Suelto(1.1);
         break;
@@ -110,6 +115,7 @@ public class Perfil {
   // Lo llama armas.reds
   public func Propia(patada: Float, calibre: Float, vuelve: Float, trepa: Float) -> Void {
     this.serie = patada;
+    this.calibre = calibre;
     this.referencia = patada / calibre;
     this.vuelta *= vuelve;
     this.trepa = trepa;
@@ -128,6 +134,11 @@ public class Perfil {
 
   private func Suelto(suelto: Float) -> Void {
     this.suelto = suelto;
+  }
+
+  // patada: la que el juego le deja ahora al arma, sin lo nuestro
+  public func Ayudar(jugador: ref<PlayerPuppet>, patada: Float) -> Void {
+    this.ayuda.Leer(jugador, this.tipo, this.calibre, this.serie > 0.0 ? patada / this.serie : 1.0);
   }
 
   // Recalcula los tiempos si el juego cambió la cadencia o el modo de disparo, y dice si lo hizo: la Hercules tira más
@@ -197,7 +208,8 @@ public class Perfil {
   // solo alcanza el 62.5% del radio antes de empezar a volver.
   public func Distancia(apuntando: Bool, calor: Float) -> Float {
     let tope: Float = apuntando ? this.apuntar : this.cadera;
-    return 0.625 * (this.minimo * (1.0 + this.suelto * this.lento) + (tope - this.minimo) * calor * this.trepa) / this.referencia;
+    let crece: Float = (tope - this.minimo) * calor * this.trepa * this.ayuda.trepa;
+    return 0.625 * (this.minimo * (1.0 + this.suelto * this.lento) + crece) * this.ayuda.patada / this.referencia;
   }
 
   // Lo menos que puede tocar por suerte. En RoN, el 40% de la distancia; un tiro suelto así de flojo se
@@ -208,7 +220,7 @@ public class Perfil {
 
   // desvio (0 a 100): cuánto se alarga la vuelta; a la mitad, la de RoN
   public func Vuelta(desvio: Float) -> Float {
-    return this.vuelta * (0.5 + desvio * 0.01);
+    return this.vuelta * (0.5 + desvio * 0.01) * this.ayuda.vuelta;
   }
 
   // Lo que no cambia de una bala a otra: el recoil del juego queda como un empujón simple que vuelve al

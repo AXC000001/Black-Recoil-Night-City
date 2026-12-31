@@ -56,7 +56,7 @@ public class Calor extends DelayCallback {
   }
 
   // Deja puesta la siguiente bala. Lo que no cambia de una a otra se repasa con arma nueva, al mover el menú,
-  // si cambia la cadencia o el modo de disparo y una vez por segundo, por si un perk o un accesorio lo movió
+  // si cambia la cadencia o el modo de disparo y una vez por segundo, por si lo movió un perk, un accesorio o el cromo
   public func Actualizar(nueva: Bool) -> Void {
     let perfil: ref<Perfil> = this.ajustes.perfil;
     let mano: ref<EnMano> = this.ajustes.mano;
@@ -75,6 +75,7 @@ public class Calor extends DelayCallback {
       this.version = valores.version;
       this.rectas = rectas;
       this.fijado = ahora;
+      perfil.Ayudar(this.jugador, manejo.BrncDelJuego(mano.Entidad(), mano.Stat(gamedataStatType.RecoilKickMax)));
       perfil.Fijar(mano, valores.desvio);
       Dispersion.Aplicar(mano, rectas);
     };
@@ -193,7 +194,7 @@ public class Calor extends DelayCallback {
       || estado == EnumInt(gamePSMLocomotionStates.CrouchSprint)
       || estado == EnumInt(gamePSMLocomotionStates.CrouchDodge);
     let paso: Float = Vector4.Length2D(this.jugador.GetVelocity());
-    let mueve: Float = paso < 0.6 ? 1.0 : (paso < 2.0 ? 1.15 : 1.3);
-    return agachado ? 0.8 * mueve : mueve;
+    let castigo: Float = paso < 0.6 ? 0.0 : (paso < 2.0 ? 0.15 : 0.3);
+    return (agachado ? 0.8 : 1.0) * (1.0 + castigo * this.ajustes.perfil.ayuda.mueve);
   }
 }

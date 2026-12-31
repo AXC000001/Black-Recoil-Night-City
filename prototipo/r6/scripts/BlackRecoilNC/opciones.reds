@@ -53,7 +53,7 @@ public class Opciones {
   //dev{ la casilla solo está en la versión de pruebas
   @runtimeProperty("ModSettings.mod", "Black Recoil Night City")
   @runtimeProperty("ModSettings.category", "Pruebas")
-  @runtimeProperty("ModSettings.category.order", "4")
+  @runtimeProperty("ModSettings.category.order", "5")
   @runtimeProperty("ModSettings.displayName", "Modo dev")
   @runtimeProperty("ModSettings.description", "Muestra el panel de pruebas y graba cada disparo. Se queda como lo dejes, también al reiniciar.")
   public let modoDev: Bool = false;

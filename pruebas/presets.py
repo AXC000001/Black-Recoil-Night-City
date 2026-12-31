@@ -22,7 +22,7 @@ assert len(orden)==menu.count('"ModSettings.category"')==30
 clave=dict(re.findall(r'case PresetRecoil\.(\w+): this\.Pon\("([^"]+)"',cod)); clave["MiBuild"]="Tu build"
 for c,o,d in orden:
     if c.startswith("Settings: "): assert o=="2" and c=="Settings: "+EN[clave[d]],(c,o,d)
-    else: assert (c,o,d) in(("Preset","1",""),("General (any preset)","3",""),("Pruebas","4","")),(c,o,d)
+    else: assert (c,o,d) in(("Preset","1",""),("General (any preset)","3",""),("Pruebas","5","")),(c,o,d)
 for k,n in clave.items():
     assert re.search((r"case PresetRecoil\.%s"%k if k!="MiBuild" else "default")+r': return n"Settings: %s";'%EN[n],lee("ajustes.reds")),n
 CURVA=[(100,1),(76,1.01),(60,1.05),(43,1.15),(28,1.38),(14,1.77),(0,2)]   # stamina -> patada del juego
