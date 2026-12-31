@@ -59,6 +59,16 @@ if __name__=="__main__":
             filas.append((c.nombre,n[5:],k,k/c.referencia,ci,*d))
             if not .12<d[0]<4.2 or d[2]>5.5: raras.append(n[5:])
     assert len(filas)>=50,len(filas)
+    # Los botones del panel dev piden armas que existen y que están en el grupo que dicen
+    panel=open(os.path.join(modelo.SCRIPTS,r"..\..\..\bin\x64\plugins\cyber_engine_tweaks\mods\BlackRecoilNC\init.lua"),encoding="utf-8").read(); vistas=set()
+    GRUPO={"Pistolas":"Pistola","Revolveres":"Revolver","Escopetas":"Escopeta","Francotiradores":"Francotirador","Fusiles de precision":"Fusil de precision","Fusiles":"Fusil","Subfusiles":"Subfusil","Ametralladoras":"Ametralladora"}
+    for g,l in re.findall(r'\{ "([^"]+)", "([^"]+)" \},',panel.split("local ARMAS")[1].split("local otra")[0]):
+        for x in l.split():
+            n="Preset_"+x.split("=")[-1]+"_Default"; t=campo(n,r'itemType = "ItemType\.(\w+)"'); vistas.add(n)
+            assert n in rec and clases[t].nombre==GRUPO[g],(g,n,t)
+    # y están todas, menos el lanzacohetes, que V no usa
+    todas={n for n in rec if re.fullmatch(r"Preset_\w+_Default",n) and campo(n,r'itemType = "ItemType\.(\w+)"') in clases}
+    assert todas-vistas=={"Preset_RocketLauncher_Default"},todas^vistas
     print("clase              arma            juego  /típica | llega la mira: 1a bala, última mira/cadera | por volver mira/cadera | ciclo")
     for t,n,k,x,ci,a,b,c,d,e in sorted(filas,key=lambda x:(x[0],x[2])):
         print(f"{t:18} {n:14} {k:6.2f} {x:8.2f} | {a:22.2f} {b:9.2f} / {c:.2f}   | {d:12.2f} / {e:.2f}    | {ci:.3f}")

@@ -288,9 +288,52 @@ local function controles()
     if toco then o.balasRectas = v end
 end
 
+-- Nombre del juego; si su ficha se llama distinto, va después del igual
+local ARMAS = {
+    { "Pistolas", "Unity Liberty Lexington Nue Omaha Kenshin Grit Ticon Yukimura Chao Kappa" },
+    { "Revolveres", "Overture Nova Metel Burya Quasar" },
+    { "Escopetas", "Carnage Tactician Igla Testera Pozhar Crusher Satara Palica Zhuo" },
+    { "Francotiradores", "Grad Nekomata Osprey Ashura Rasetsu=Tech_Sniper_Rifle" },
+    { "Fusiles de precision", "Sor22 Kolac Achilles" },
+    { "Fusiles", "Ajax Copperhead Masamune Umbra Kyubi Sidewinder Hercules" },
+    { "Subfusiles", "Guillotine Saratoga Pulsar Warden Borg4a Senkoh Dian Shingen" },
+    { "Ametralladoras", "Defender MA70" },
+}
+local otra, dicho = "Items.Preset_Carnage_Mox", nil
+
+local function darArma(id)
+    dicho = ajustes().dev:Armero():Dar(Game.GetPlayer(), id)
+end
+
+-- Las prestadas se guardan si se guarda la partida: por eso el botón de devolver
+local function armero()
+    if not ImGui.CollapsingHeader("Probar un arma") then return end
+    for _, grupo in ipairs(ARMAS) do
+        ImGui.Text(grupo[1])
+        local n = 0
+        for pieza in grupo[2]:gmatch("%S+") do
+            local nombre, ficha = pieza:match("^([^=]+)=?(.*)$")
+            if n % 6 > 0 then ImGui.SameLine() end
+            n = n + 1
+            if ImGui.Button(nombre) then darArma("Items.Preset_" .. (ficha ~= "" and ficha or nombre) .. "_Default") end
+        end
+    end
+    otra = ImGui.InputText("Otra", otra, 100)
+    ImGui.SameLine()
+    if ImGui.Button("Dar") then darArma(otra) end
+    local prestadas = ajustes().dev:Armero():Prestadas()
+    if prestadas > 0 and ImGui.Button("Devolver las prestadas (" .. prestadas .. ")") then
+        ajustes().dev:Armero():Devolver()
+        dicho = "Devueltas"
+    end
+    if dicho then ImGui.Text(dicho) end
+end
+
 local function panelDev()
     local bien, fallo = pcall(controles)
     if not bien then aviso = "Controles: " .. tostring(fallo) end
+    bien, fallo = pcall(armero)
+    if not bien then aviso = "Armas: " .. tostring(fallo) end
     ImGui.Text(armaId and tostring(armaNombre) or "Sin arma en la mano")
     local a = ajustes()
     if armaId and a then

@@ -24,6 +24,10 @@ local opciones = { ladeo = 3.5, empuje = 1.7, balasRectas = true, fuerza = 100, 
 local preset = 1
 local medido = { retomadas = 0, motivo = 0, reescritoEstado = 4, reescritoAviso = 0, posturaAhora = 1.3, ladeoAhora = 3,
     empujeAhora = 1, fuerzaAhora = 1.5, calorAhora = 0.5, balas = 0, metaArriba = 0, metaIzquierda = 0, resto = 0 }
+local dadas, devueltas = {}, 0
+medido.Armero = function() return { Dar = function(_, _, id) dadas[#dadas + 1] = id; return "Lista" end,
+    Prestadas = function() return #dadas end, Devolver = function() devueltas = devueltas + 1 end } end
+local boton
 local script = { dev = medido,
     perfil = { nombre = "Fusil", ciclo = 0.133, subida = 0.05, vuelta = 0.14 }, opciones = opciones, valores = opciones,
     ProbarPreset = function(_, n) preset = n end, ProbarBarras = function() end }
@@ -55,7 +59,7 @@ ImGui = setmetatable({
     Begin = function() ventanas = ventanas + 1; return true end,
     Checkbox = function(_, v) if pulsar then pulsar = false; return not v end return v end,
     SliderFloat = function(n, v) if mover and n:find("Ladeo") then return mover, true end return v, false end,
-    Button = function() return false end, GetCursorScreenPos = function() return 0, 0 end,
+    Button = function(n) return boton ~= nil and n:find(boton) ~= nil end, InputText = function(_, v) return v end, GetCursorScreenPos = function() return 0, 0 end,
 }, { __index = function() return function() return 1 end end })
 
 local medir = CARGAR_MEDIR()
@@ -115,6 +119,16 @@ assert(archivos["camara.csv"].s:find("3.0000,59.0000,3.0000,1.0000,3.5000,1.7000
 mover = 6; cuadro(); mover = nil
 assert(opciones.ladeo == 6 and opciones.empuje == 1.7 and opciones.balasRectas == true, "el control de ladeo no funciona")
 assert(preset == 3, "mover una barra no pasa a Tu build")
+
+-- Cada botón pide su arma, la caja de texto la suya, y todo se puede devolver
+for nombre, id in pairs({ ["^Carnage$"] = "Items.Preset_Carnage_Default", ["^Rasetsu$"] = "Items.Preset_Tech_Sniper_Rifle_Default",
+                          ["^Dar$"] = "Items.Preset_Carnage_Mox" }) do
+    boton = nombre; cuadro(); boton = nil
+    assert(dadas[#dadas] == id, nombre .. " dio " .. tostring(dadas[#dadas]))
+end
+assert(#dadas == 3, "se dieron de mas: " .. #dadas)
+boton = "^Devolver"; cuadro(); boton = nil
+assert(devueltas == 1, "no devuelve")
 
 -- Cada arma retomada se anota una vez, con su motivo
 medido.retomadas, medido.motivo = 1, 2; cuadro(); cuadro()
