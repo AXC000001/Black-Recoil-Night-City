@@ -4,19 +4,24 @@ Copia en Python de ganchos.reds, calor.reds (Revisar) y patada.reds, no el scrip
 salen de los scripts del juego (player.script): OnItemUnequipped avisa también por la mano izquierda, y
 el aviso de stamina puede llegar con otra arma o con ninguna.
 Bien = la primera bala sale con el mod, y ninguna arma guardada se queda con algo puesto.
-Uso: python pruebas/soltar.py [--antes]     (--antes: como la 0.1.1, tiene que fallar)
+Uso: python pruebas/soltar.py [--antes] [--sin-medir]     (--antes: como la 0.1.1; --sin-medir: retomar el arma
+mientras se guarda dejaba su cámara floja, visto el 2026-12-31. Con cualquiera de los dos tiene que fallar)
 """
 import itertools, sys
+MIDE_OTRA_VEZ = "--sin-medir" not in sys.argv
 
 class Juego:
     def __init__(s, nuevo):
         s.nuevo, s.puestos, s.mano, s.ranura, s.arma = nuevo, set(), None, None, None
         s.retomada = s.vigila = False
         s.retomadas = 0
+        s.guardando = s.medida_mala = False               # mientras se guarda, el arma tiene la patada a medias
     # --- el mod
     def preparar(s, a):
+        medir = s.mano != a or (s.retomada and MIDE_OTRA_VEZ)
         s.arma, s.retomada = a, False
         if s.mano != a: s.soltar(); s.mano = a
+        if medir: s.medida_mala = s.guardando
         s.puestos.add(a); s.vigila = True
     def soltar(s):
         if s.mano: s.puestos.discard(s.mano)
@@ -34,7 +39,7 @@ class Juego:
         s.revisar()
         s.vigila = s.mano is not None or (s.nuevo and s.arma is not None)
     # --- el juego
-    def sacar(s, a): s.ranura = a; s.preparar(a)      # Ready
+    def sacar(s, a): s.ranura, s.guardando = a, False; s.preparar(a)      # Ready
     def quitar(s): s.soltar()                         # RemoveHandlingModifiersFromWeapon, de la que sea
     def stamina(s, a):                                # UpdateModifier con el arma que el juego cree tener
         if s.mano and a != s.mano: s.soltar()
@@ -44,7 +49,7 @@ class Juego:
 def caso(nombre, nuevo, pasos, dispara):
     j = Juego(nuevo); pasos(j)
     for _ in range(3): j.repaso()                     # pausa de 0.6 s antes de tirar
-    return (not dispara or j.ranura in j.puestos) and j.puestos <= {j.ranura}
+    return (not dispara or j.ranura in j.puestos and not j.medida_mala) and j.puestos <= {j.ranura}
 
 def izquierda(j): j.sacar("satara"); j.quitar()
 def cruzado(j): j.sacar("ajax"); j.ranura = "satara"; j.preparar("satara"); j.quitar(); j.destruir("ajax")
@@ -53,8 +58,10 @@ def stamina_vieja(j): j.sacar("satara"); j.stamina("ajax"); j.repaso(); j.stamin
 def guardar(j): j.sacar("satara"); j.ranura = None; j.quitar(); j.destruir("satara")
 def guardar_tarde(j): j.sacar("satara"); j.quitar(); j.repaso(); j.ranura = None; j.repaso(); j.destruir("satara")
 def guardar_y_destruir(j): j.sacar("satara"); j.quitar(); j.repaso(); j.ranura = None; j.destruir("satara")
+def arrepentirse(j): j.sacar("satara"); j.guardando = True; j.quitar(); j.repaso(); j.sacar("satara")
 def normal(j): j.sacar("satara")
-casos = [("se vacía la mano izquierda", izquierda, True), ("el arma vieja se quita después de sacar la nueva", cruzado, True),
+casos = [("empezar a guardarla y volver a sacarla", arrepentirse, True),
+         ("se vacía la mano izquierda", izquierda, True), ("el arma vieja se quita después de sacar la nueva", cruzado, True),
          ("stamina sin arma", stamina_nada, True), ("stamina con el arma vieja, dos veces", stamina_vieja, True),
          ("guardar el arma", guardar, False), ("guardar: la ranura se vacía tarde", guardar_tarde, False),
          ("guardar: además se destruye antes del repaso", guardar_y_destruir, False), ("sin sorpresas", normal, True)]

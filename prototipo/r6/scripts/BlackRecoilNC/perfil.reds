@@ -27,6 +27,7 @@ public class Perfil {
   public let empuje: Float = 1.0;
   private let potencia: Float = 1.0;    // respecto al arma típica de su clase, de 0.7 a 1.4
   private let trepa: Float = 1.0;       // cuánto crece al tirar seguido, respecto a su clase
+  private let tipica: Float;            // la referencia antes de medir el arma
   private let serie: Float;             // la patada del arma de serie, si está en armas.reds
   private let calibre: Float = 1.0;     // y con cuánta fuerza pega, respecto a su clase
   private let tipo: gamedataItemType;
@@ -44,8 +45,8 @@ public class Perfil {
   public let vuelta: Float = 0.3;       // lo que tarda en volver, con el desvío a la mitad
 
   // null: arma que el mod no toca (cuerpo a cuerpo, ametralladora pesada, lanzagranadas, vehículos)
-  // cansancio: por cuánto tiene multiplicada la patada ahora; sacar un arma cansado no la hace más potente
-  public static func De(arma: ref<WeaponObject>, mano: ref<EnMano>, cansancio: Float) -> ref<Perfil> {
+  // Sin su potencia, que la pone Medir
+  public static func De(arma: ref<WeaponObject>, mano: ref<EnMano>) -> ref<Perfil> {
     let p: ref<Perfil> = new Perfil();
     p.ayuda = new Ayuda();
     p.tipo = WeaponObject.GetWeaponType(arma.GetItemID());
@@ -93,13 +94,9 @@ public class Perfil {
     };
     let menor: Float = mano.Stat(gamedataStatType.RecoilKickMin);
     if menor > 0.0 {
-      let mayor: Float = mano.Stat(gamedataStatType.RecoilKickMax);
-      p.pareja = ClampF(mayor / menor, 1.0, 5.0);
-      mayor = mayor / (cansancio > 0.0 ? cansancio : 1.0);
-      let potencia: Float = mayor / p.referencia;
-      p.referencia = mayor / ClampF(potencia, 0.5, 1.6);
-      p.potencia = ClampF(potencia, 0.7, 1.4);
+      p.pareja = ClampF(mano.Stat(gamedataStatType.RecoilKickMax) / menor, 1.0, 5.0);
     };
+    p.tipica = p.referencia;
     p.Cadencia(mano);
     return p;
   }
@@ -136,7 +133,18 @@ public class Perfil {
     this.suelto = suelto;
   }
 
-  // patada: la que el juego le deja ahora al arma, sin lo nuestro
+  // patada: la que el juego le da al arma, sin el cansancio; sacarla cansado no la hace más potente
+  public func Medir(patada: Float) -> Void {
+    if patada <= 0.0 {
+      return;
+    };
+    let potencia: Float = patada / this.tipica;
+    this.referencia = patada / ClampF(potencia, 0.5, 1.6);
+    this.potencia = ClampF(potencia, 0.7, 1.4);
+    this.Pesar();
+  }
+
+  // patada: la misma que en Medir, pero la de ahora
   public func Ayudar(jugador: ref<PlayerPuppet>, patada: Float) -> Void {
     this.ayuda.Leer(jugador, this.tipo, this.calibre, this.serie > 0.0 ? patada / this.serie : 1.0);
   }

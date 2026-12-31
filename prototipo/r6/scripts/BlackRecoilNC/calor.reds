@@ -24,8 +24,10 @@ public class Calor extends DelayCallback {
   private let fijado: Float;              // cuándo se repasó por última vez lo que no cambia
   private let rectas: Bool;
 
-  // Arma lista o recién disparada. Una nueva empieza fría; retomar la misma no la enfría
-  public func Lista(arma: ref<WeaponObject>, jugador: ref<PlayerPuppet>) -> Void {
+  // Arma lista o recién disparada. Una nueva empieza fría; retomar la misma no la enfría. Dice si se había retomado:
+  // pudo ser mientras se guardaba, con la patada a medias, y hay que volver a medirla (2026-12-31)
+  public func Lista(arma: ref<WeaponObject>, jugador: ref<PlayerPuppet>) -> Bool {
+    let retomada: Bool = this.retomada;
     if !IsDefined(this.golpe) {
       this.golpe = new Golpe();
     };
@@ -36,6 +38,7 @@ public class Calor extends DelayCallback {
     this.arma = arma;
     this.jugador = jugador;
     this.retomada = false;
+    return retomada;
   }
 
   // Salió la bala que estaba preparada. Dice a cuántos grados del centro llega la mira
@@ -57,7 +60,7 @@ public class Calor extends DelayCallback {
 
   // Deja puesta la siguiente bala. Lo que no cambia de una a otra se repasa con arma nueva, al mover el menú,
   // si cambia la cadencia o el modo de disparo y una vez por segundo, por si lo movió un perk, un accesorio o el cromo
-  public func Actualizar(nueva: Bool) -> Void {
+  public func Actualizar(medir: Bool) -> Void {
     let perfil: ref<Perfil> = this.ajustes.perfil;
     let mano: ref<EnMano> = this.ajustes.mano;
     if !IsDefined(perfil) || !mano.Hay() || !IsDefined(this.jugador) {
@@ -71,11 +74,15 @@ public class Calor extends DelayCallback {
     let valores: ref<Valores> = this.ajustes.valores;
     valores.Cargar(this.ajustes.opciones);
     let rectas: Bool = this.ajustes.Rectas();
-    if perfil.Cadencia(mano) || nueva || ahora - this.fijado > 1.0 || valores.version != this.version || NotEquals(rectas, this.rectas) {
+    if perfil.Cadencia(mano) || medir || ahora - this.fijado > 1.0 || valores.version != this.version || NotEquals(rectas, this.rectas) {
       this.version = valores.version;
       this.rectas = rectas;
       this.fijado = ahora;
-      perfil.Ayudar(this.jugador, manejo.BrncDelJuego(mano.Entidad(), mano.Stat(gamedataStatType.RecoilKickMax)));
+      let patada: Float = manejo.BrncDelJuego(mano.Entidad(), mano.Stat(gamedataStatType.RecoilKickMax));
+      if medir {
+        perfil.Medir(patada);
+      };
+      perfil.Ayudar(this.jugador, patada);
       perfil.Fijar(mano, valores.desvio);
       Dispersion.Aplicar(mano, rectas);
     };

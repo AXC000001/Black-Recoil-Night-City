@@ -94,12 +94,12 @@ public class Ajustes extends ScriptableSystem {
     if !IsDefined(arma) || !IsDefined(jugador) {
       return;
     };
-    this.calor.Lista(arma, jugador);
+    let retomada: Bool = this.calor.Lista(arma, jugador);
     let nueva: Bool = this.mano.Tomar(arma);
     if nueva {
-      this.perfil = Perfil.De(arma, this.mano, jugador.GetPlayerWeaponHandler().BrncCansancio());
+      this.perfil = Perfil.De(arma, this.mano);
     };
-    this.calor.Actualizar(nueva);
+    this.calor.Actualizar(nueva || retomada);
   }
 
   // ¿El mod tiene puesta esta arma?
