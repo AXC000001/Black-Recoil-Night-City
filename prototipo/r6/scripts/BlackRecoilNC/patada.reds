@@ -55,6 +55,12 @@ public func BrncPatada(arma: EntityID, fuerza: Float, pareja: Float, parte: Floa
   };
 }
 
+// Por cuánto multiplica ahora el cansancio la patada del arma en la mano; 0 si el juego aún no ha avisado
+@addMethod(PlayerWeaponHandlingModifiers)
+public func BrncCansancio() -> Float {
+  return this.brncCansancio;
+}
+
 // Quita lo nuestro del arma en la que se puso. El juego los quita del arma que CREE tener en la mano;
 // si en un cambio ya es la nueva (o ninguna), se quedaban en la vieja y ya no se podían quitar: una
 // Carnage se quedó pateando 0.29 de lo suyo (2026-12-22). Hay que llamarlo antes de cambiarles el valor.

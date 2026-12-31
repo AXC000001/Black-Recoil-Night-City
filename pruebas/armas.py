@@ -53,11 +53,11 @@ if __name__=="__main__":
         if not re.fullmatch(r"Base_\w+",n) or re.search("Stats|Data|NPC|Ammo",n) or "/ranged/" not in f and "/ep1/" not in f: continue
         v=valores(n); t=campo(n,r'itemType = "ItemType\.(\w+)"')
         if t in clases and v.get("RecoilKickMax") and v.get("CycleTime"):
-            c,k,ci=clases[t],v["RecoilKickMax"],ciclo(v)
-            r={m:[modelo.mod(c,k,ci,m,12) for _ in range(150)] for m in (True,False)}
+            c,k,ci=clases[t],v["RecoilKickMax"],ciclo(v); l=modelo.lento(ci,campo(n,r'primaryTriggerMode = .*?TriggerMode[.](\w+)') in ('SemiAuto','Charge'))
+            r={m:[modelo.mod(c,k,ci,m,12,lento=l) for _ in range(150)] for m in (True,False)}
             d=[med([a[0] for a,_ in r[True]])]+[med([a[-1] for a,_ in r[m]]) for m in (True,False)]+[med([b[-1] for _,b in r[m]]) for m in (True,False)]
             filas.append((c.nombre,n[5:],k,k/c.referencia,ci,*d))
-            if not .12<d[0]<1.8 or d[2]>4: raras.append(n[5:])
+            if not .12<d[0]<4.2 or d[2]>5.5: raras.append(n[5:])
     assert len(filas)>=50,len(filas)
     print("clase              arma            juego  /típica | llega la mira: 1a bala, última mira/cadera | por volver mira/cadera | ciclo")
     for t,n,k,x,ci,a,b,c,d,e in sorted(filas,key=lambda x:(x[0],x[2])):

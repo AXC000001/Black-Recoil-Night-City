@@ -17,6 +17,7 @@ public class Golpe {
 
   private let dadoArriba: Float;     // la siguiente bala: dirección por suerte
   private let dadoIzquierda: Float;
+  private let suerte: Float;         // y qué tan lejos, de 0 a 1
   public let picoArriba: Float;      // hasta dónde llegó la mira con la última
   public let picoIzquierda: Float;
   private let tiro: Float;           // cuándo salió
@@ -34,12 +35,12 @@ public class Golpe {
     this.Sortear();
   }
 
-  // Ocho direcciones con 8.6 grados de ruido, y entre el 40% y el 100% de la distancia
+  // Ocho direcciones con 8.6 grados de ruido
   private func Sortear() -> Void {
     let angulo: Float = Deg2Rad(Cast<Float>(RandRange(0, 8)) * 45.0 + RandRangeF(-8.6, 8.6));
-    let suerte: Float = RandRangeF(0.4, 1.0);
-    this.dadoArriba = CosF(angulo) * suerte;
-    this.dadoIzquierda = SinF(angulo) * suerte;
+    this.suerte = RandF();
+    this.dadoArriba = CosF(angulo);
+    this.dadoIzquierda = SinF(angulo);
   }
 
   // Salió la bala preparada
@@ -55,8 +56,10 @@ public class Golpe {
     this.Sortear();
   }
 
-  // Deja en fuerza y grados lo que lleva la mira al punto sorteado, a esta distancia del centro
-  public func Preparar(distancia: Float, ahora: Float) -> Void {
+  // Deja en fuerza y grados lo que lleva la mira al punto sorteado. Con la peor suerte llega a esa parte de
+  // la distancia; con la mejor, a toda
+  public func Preparar(tope: Float, peor: Float, ahora: Float) -> Void {
+    let distancia: Float = tope * (peor + (1.0 - peor) * this.suerte);
     this.contado = this.Queda(this.Proxima(ahora));
     let arriba: Float = this.dadoArriba * distancia - this.picoArriba * this.contado;
     let izquierda: Float = this.dadoIzquierda * distancia - this.picoIzquierda * this.contado;

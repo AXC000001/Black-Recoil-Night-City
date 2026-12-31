@@ -30,19 +30,19 @@ def cansa(s):
     for (a,x),(b,y) in zip(CURVA,CURVA[1:]):
         if s>=b: return y+(x-y)*(s-b)/(a-b)
     return 2
-# patada del juego sin cansancio, clase, segundos entre balas, stamina por bala, balas por ráfaga
-ARMAS={"Ajax":(.9,"Fusil",.133,12,12),"Guillotine":(.62,"Subfusil",.075,4,12),"Unity":(2.09,"Pistola",.3,12,12),"Satara":(12.3,"Escopeta",.3,69,2)}
+# patada del juego sin cansancio, clase, segundos entre balas, stamina por bala, balas por ráfaga, tiro a tiro
+ARMAS={"Ajax":(.9,"Fusil",.133,12,12,False),"Guillotine":(.62,"Subfusil",.075,4,12,False),"Unity":(2.09,"Pistola",.3,12,12,True),"Satara":(12.3,"Escopeta",.3,69,2,True)}
 CLASES={c.nombre:c for c in modelo.tabla().values()}
 random.seed(3)
 med=lambda v:sum(math.hypot(*p) for p in v)/len(v)
 print("grados      preset         | llega la mira: 1a bala  última mira/cadera | le falta por volver mira/cadera")
-for n,(k,cl,ci,gasta,balas) in ARMAS.items():
+for n,(k,cl,ci,gasta,balas,semi) in ARMAS.items():
     antes=0
     for p,(f,cr,ca,de,_,_) in P.items():
         cansado=lambda i:1+(cansa(max(0,100-gasta*(i+1)))-1)*ca/100
         o=[]
         for mira in True,False:
-            r=[modelo.mod(CLASES[cl],k,ci,mira,balas,f,cr,de,cansado) for _ in range(600)]
+            r=[modelo.mod(CLASES[cl],k,ci,mira,balas,f,cr,de,cansado,lento=modelo.lento(ci,semi)) for _ in range(600)]
             o.append((med([a[0] for a,_ in r]),med([a[-1] for a,_ in r]),med([b[-1] for _,b in r])))
         assert o[1][1]>antes,(n,p); antes=o[1][1]
         print(f"{n:11} {p:14} | {o[0][0]:18.2f} {o[0][1]:12.2f} / {o[1][1]:.2f}    | {o[0][2]:.2f} / {o[1][2]:.2f}")

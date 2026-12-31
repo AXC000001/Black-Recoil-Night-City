@@ -84,7 +84,7 @@ public class Calor extends DelayCallback {
     // El calor que habrá cuando salga la bala
     let calor: Float = MaxF(0.0, this.calor - perfil.enfria * (this.golpe.Proxima(ahora) - ahora));
     this.golpe.Preparar(valores.fuerza * 0.01 * this.postura
-      * perfil.Distancia(this.apuntaba, calor * valores.crece * 0.01), ahora);
+      * perfil.Distancia(this.apuntaba, calor * valores.crece * 0.01), perfil.Suerte(), ahora);
     mano.Llevar(gamedataStatType.RecoilDir, this.golpe.grados, 0.5);
     manejo.BrncPatada(mano.Entidad(), this.golpe.fuerza, perfil.pareja, valores.cansancio * 0.01);
     this.ajustes.dev.calorAhora = this.calor;            //dev

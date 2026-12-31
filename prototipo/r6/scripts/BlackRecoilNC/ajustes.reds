@@ -95,7 +95,7 @@ public class Ajustes extends ScriptableSystem {
     this.calor.Lista(arma, jugador);
     let nueva: Bool = this.mano.Tomar(arma);
     if nueva {
-      this.perfil = Perfil.De(arma, this.mano);
+      this.perfil = Perfil.De(arma, this.mano, jugador.GetPlayerWeaponHandler().BrncCansancio());
     };
     this.calor.Actualizar(nueva);
   }

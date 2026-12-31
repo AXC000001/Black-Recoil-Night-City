@@ -15,20 +15,29 @@ RON = {"Pistola": (.90, 2.35, 3.80, .24, .34, .42), "Revolver": (1.40, 2.60, 4.0
 
 class Clase:
     """Una fila de la tabla de perfil.reds"""
-    def __init__(s, nombre, curva, calor, camara):
+    def __init__(s, nombre, curva, calor, camara, suelto):
         s.nombre = nombre
         s.referencia, s.minimo, s.apuntar, s.cadera = curva
         s.calor_mira, s.calor, s.enfria = calor
-        s.ladeo, s.empuje = camara
+        s.ladeo, s.empuje = camara; s.suelto, = suelto
     def tope(s, mira): return s.apuntar if mira else s.cadera
+    def camara(s, patada, ciclo, semi):
+        """(ladeo, empuje, duración, pico) de la sacudida: copia de Perfil.Pesar"""
+        l = lento(ciclo, semi); p = min(1.25, max(.8, patada / s.referencia))
+        dura = .2 + .15 * min(l / 1.4, 1) if l > .5 else min(.2, max(.06, ciclo))
+        return min(s.ladeo * p * (1 + .2 * l), 2.7), min(s.empuje * p * (1 + .5 * l), 3), dura, .07 / dura if l > .5 else .5
     def por_bala(s, mira, ciclo): return (s.calor_mira if mira else s.calor) * min(1, max(.6, ciclo / .085))
+
+def lento(ciclo, semi):
+    """Copia de Perfil.Tiempos: 0 en las automáticas, 1 con medio segundo entre tiros"""
+    return min(1.75, math.sqrt(max(0, (max(.33, ciclo) if semi and ciclo > .15 else ciclo) - .14) / .36))
 
 def tabla():
     """{tipo de arma del juego: Clase}"""
     r = {}
     for tipos, cuerpo in re.findall(r"((?:\s*case gamedataItemType\.\w+:[^\n]*)+)(.*?)break;", lee("perfil.reds"), re.S):
         n = lambda f: [float(x) for x in re.search(f + r'\((?:"[^"]+", )?([\d., ]+)\)', cuerpo)[1].split(",")]
-        c = Clase(re.search(r'Curva\("([^"]+)"', cuerpo)[1], n("Curva"), n("Calienta"), n("Camara"))
+        c = Clase(re.search(r'Curva\("([^"]+)"', cuerpo)[1], n("Curva"), n("Calienta"), n("Camara"), n("Suelto"))
         for t in re.findall(r"gamedataItemType\.(\w+)", tipos): r[t] = c
     assert len({c.nombre for c in r.values()}) == 8, "no entiendo la tabla de perfil.reds"
     return r
@@ -37,22 +46,23 @@ def queda(x):
     """Qué parte del pico falta por volver, con x = parte de la vuelta que ya pasó"""
     return 1 if x <= 0 else 0 if x >= .95 else (1 - x) * (1 - 1.1 * x * x)
 
-def sortear():
-    a, s = math.radians(random.randrange(8) * 45 + random.uniform(-8.6, 8.6)), random.uniform(.4, 1)
+def sortear(peor=.4):
+    a, s = math.radians(random.randrange(8) * 45 + random.uniform(-8.6, 8.6)), random.uniform(peor, 1)
     return math.cos(a) * s, math.sin(a) * s
 
 def subida(ciclo): return min(.05, ciclo * .6)
 
-def mod(c, patada, ciclo, mira, n, fuerza=100, crece=100, desvio=50, cansa=None, vuelta=.3, tarda=.008, error=0):
+def mod(c, patada, ciclo, mira, n, fuerza=100, crece=100, desvio=50, cansa=None, vuelta=.3, tarda=.008, error=0, lento=0):
     """(picos, dónde está la mira al salir cada bala) en grados. patada: la del juego sin cansancio.
-    cansa(i): por cuánto la multiplica la stamina. error: en cuánto se equivoca queda() respecto al juego."""
+    cansa(i): por cuánto la multiplica la stamina. error: en cuánto se equivoca queda() respecto al juego.
+    lento: ver lento(); en 0 es la curva de RoN sin el peso del tiro suelto."""
     ref = patada / min(1.6, max(.6, patada / c.referencia))
     vuelta *= .5 + desvio / 100
     q = x = y = px = py = 0; picos, antes = [], []
     for i in range(n):
         resto = queda((ciclo - subida(ciclo)) / vuelta) if i else 0            # lo que el mod descuenta
-        d = .625 * (c.minimo + (c.tope(mira) - c.minimo) * q * crece / 100) / ref * fuerza / 100
-        dx, dy = sortear(); gx, gy = dx * d - px * resto, dy * d - py * resto
+        d = .625 * (c.minimo * (1 + c.suelto * lento) + (c.tope(mira) - c.minimo) * q * crece / 100) / ref * fuerza / 100
+        dx, dy = sortear(.4 + .3 * min(lento, 1)); gx, gy = dx * d - px * resto, dy * d - py * resto
         px, py = px * resto + gx, py * resto + gy
         t = ciclo + random.uniform(0, 2 * tarda)                                # lo que hace el juego
         real = min(1, max(0, queda((t - subida(ciclo)) / vuelta) * (1 + error))) if i else 0

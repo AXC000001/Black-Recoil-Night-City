@@ -53,8 +53,7 @@ public class Sacudida extends DelayCallback {
     this.ladeoPrevio = this.ladeoPuesto;
     this.empujePrevio = this.empujePuesto;
     this.inicio = this.Ahora();
-    // En automático, lo que tarda la siguiente bala: llega al centro justo cuando empieza la otra
-    this.duracion = ClampF(ajustes.perfil.ciclo, 0.06, ajustes.perfil.golpe);
+    this.duracion = ajustes.perfil.golpe;
     this.pico = ajustes.perfil.pico;
     // Si el aviso se perdió (carga, viaje), se vuelve a pedir en el próximo disparo
     if !this.activa || this.Ahora() - this.ultimo > 0.5 {

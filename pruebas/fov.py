@@ -64,5 +64,9 @@ print("escopetas lentas, golpe seco (Edgerunner 4.42, Novato 6.5, barra al tope)
 for f in 30, 60, 110, 240:
     for e in 4.42, 6.5: assert .6 * e < correr(f, 1500, ciclo=1.25, emp=e, golpe=.35, pico_en=.2) < 1.35 * e
 correr(60, 3000, ciclo=1.25, emp=6.5, golpe=.35, pico_en=.2, tirones=True)
+print("tiros sueltos: semiautomatica (Edgerunner 4.5, Novato 6.6) y francotirador con el tope (9.75):")
+for f in 30, 45, 60, 150:
+    for e in 4.5, 6.6: assert .6 * e < correr(f, 1500, ciclo=.35, emp=e, golpe=.278, pico_en=.252) < 1.35 * e
+    assert .6 * 9.75 < correr(f, 1000, ciclo=1.2, emp=9.75, golpe=.35, pico_en=.2) < 1.35 * 9.75
 print("escopetas rapidas:"); correr(110, 3000, ciclo=.3, emp=2.1, pico_en=.3); correr(60, 3000, ciclo=.2, emp=3.1, pico_en=.3)
 print("bien")

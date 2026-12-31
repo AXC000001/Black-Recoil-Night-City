@@ -1,5 +1,6 @@
 """¿El mod se porta como RoN? Compara, bala por bala, hasta dónde llega la mira, cuánto le falta por volver al salir la
-siguiente y cuánto brinca de una a otra. Con Edgerunner y un arma que patea lo normal en su clase."""
+siguiente y cuánto brinca de una a otra. Con Edgerunner y un arma que patea lo normal en su clase,
+sin el peso del tiro suelto, que no es de RoN (ver peso.py)."""
 import math, random, statistics as st
 import modelo as m
 random.seed(2)
