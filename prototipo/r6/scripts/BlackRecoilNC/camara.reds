@@ -52,23 +52,19 @@ public class Sacudida extends DelayCallback {
     this.empuje = ajustes.valores.empuje * ajustes.perfil.empuje * extra;
     this.ladeoPrevio = this.ladeoPuesto;
     this.empujePrevio = this.empujePuesto;
-    this.inicio = this.Ahora();
+    this.inicio = Ajustes.Ahora(this.jugador);
     this.duracion = ajustes.perfil.golpe;
     this.pico = ajustes.perfil.pico;
     // Si el aviso se perdió (carga, viaje), se vuelve a pedir en el próximo disparo
-    if !this.activa || this.Ahora() - this.ultimo > 0.5 {
+    if !this.activa || Ajustes.Ahora(this.jugador) - this.ultimo > 0.5 {
       this.activa = true;
       this.Pedir();
     };
   }
 
-  private func Ahora() -> Float {
-    return EngineTime.ToFloat(GameInstance.GetSimTime(this.jugador.GetGame()));
-  }
-
   // DelayCallbackNextFrame no responde en el juego; una espera mínima sí
   private func Pedir() -> Void {
-    this.ultimo = this.Ahora();
+    this.ultimo = Ajustes.Ahora(this.jugador);
     GameInstance.GetDelaySystem(this.jugador.GetGame()).DelayCallback(this, 0.001, false);
   }
 
@@ -88,7 +84,7 @@ public class Sacudida extends DelayCallback {
 
   // Qué parte del golpe ya pasó, de 0 a 1
   private func Avance() -> Float {
-    return ClampF((this.Ahora() - this.inicio) / this.duracion, 0.0, 1.0);
+    return ClampF((Ajustes.Ahora(this.jugador) - this.inicio) / this.duracion, 0.0, 1.0);
   }
 
   // Lo que quedaba del golpe anterior se apaga mientras el nuevo sube y vuelve. Con el pico a la mitad

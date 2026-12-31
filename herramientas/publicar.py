@@ -6,6 +6,7 @@ Sin versión solo deja los archivos en publicar/dist/mod, para compilarlos. Nunc
 import glob, io, os, re, shutil, sys, zipfile
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 VERSION = sys.argv[1] if len(sys.argv) > 1 else None
+DEV = {"dev.reds", "armero.reds"}
 IGUALES = {"Preset", "Edgerunner (normal)"}   # se escriben igual en los dos idiomas
 MENU = re.compile(r'"ModSettings\.(?:category|displayName|description|displayValues\.\w+)", "([^"]*)"')
 TEXTO = re.compile(r'this\.Text\("([^"]*)",\s*"([^"]+)"\);')
@@ -18,10 +19,9 @@ def sin_dev(s):
 
 archivos = {}
 for f in sorted(glob.glob(os.path.join(RAIZ, "prototipo", "r6", "scripts", "BlackRecoilNC", "*.reds"))):
-    if os.path.basename(f) == "dev.reds": continue
-    s = sin_dev(io.open(f, encoding="utf-8").read())
-    assert not re.search(r"Probar|modoDev|\bdev\.\w|//dev|Diagnostico", s.replace("dev.reds", "")), f
-    s = re.sub(r"//   Pruebas    dev\.reds[^\n]*\n", "", s)
+    if os.path.basename(f) in DEV: continue
+    s = sin_dev(re.sub(r"//   Pruebas    dev\.reds[^\n]*\n", "", io.open(f, encoding="utf-8").read()))
+    assert not re.search(r"Probar|modoDev|\bdev\.\w|//dev|Diagnostico|Armero|armero", s), f
     archivos[os.path.basename(f)] = s
 
 menu = set(MENU.findall(archivos["opciones.reds"])) - IGUALES

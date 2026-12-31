@@ -40,7 +40,7 @@ public class Calor extends DelayCallback {
 
   // Salió la bala que estaba preparada. Dice a cuántos grados del centro llega la mira
   public func Disparo() -> Float {
-    let ahora: Float = this.Ahora();
+    let ahora: Float = Ajustes.Ahora(this.jugador);
     this.Enfriar(ahora);
     this.calor = MinF(1.0, this.calor + this.ajustes.perfil.PorBala(this.apuntaba));
     this.golpe.Disparo(this.ajustes.perfil, this.ajustes.valores.desvio, ahora);
@@ -67,7 +67,7 @@ public class Calor extends DelayCallback {
     if !IsDefined(manejo) {
       return;
     };
-    let ahora: Float = this.Ahora();
+    let ahora: Float = Ajustes.Ahora(this.jugador);
     let valores: ref<Valores> = this.ajustes.valores;
     valores.Cargar(this.ajustes.opciones);
     let rectas: Bool = this.ajustes.Rectas();
@@ -108,7 +108,7 @@ public class Calor extends DelayCallback {
     if !IsDefined(this.ajustes.perfil) || !this.ajustes.mano.Hay() {
       return;
     };
-    if this.golpe.Vencido(this.Ahora()) || NotEquals(this.Apunta(), this.apuntaba) || this.Postura() != this.postura {
+    if this.golpe.Vencido(Ajustes.Ahora(this.jugador)) || NotEquals(this.Apunta(), this.apuntaba) || this.Postura() != this.postura {
       this.Actualizar(false);
     };
   }
@@ -170,12 +170,8 @@ public class Calor extends DelayCallback {
 
   private func Pedir() -> Void {
     this.vigila = true;
-    this.pedido = this.Ahora();
+    this.pedido = Ajustes.Ahora(this.jugador);
     GameInstance.GetDelaySystem(this.jugador.GetGame()).DelayCallback(this, 0.2, true);
-  }
-
-  private func Ahora() -> Float {
-    return EngineTime.ToFloat(GameInstance.GetSimTime(this.jugador.GetGame()));
   }
 
   private func Apunta() -> Bool {

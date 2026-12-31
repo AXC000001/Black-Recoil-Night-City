@@ -10,7 +10,7 @@
 //              calor.reds        calor y postura     patada.reds      escribe la fuerza en el arma
 //              enmano.reds       lo puesto en el arma   dispersion.reds  balas rectas
 //   Visual     camara.reds       ladeo y empuje      reticula.reds    apertura de la retícula
-//   Pruebas    dev.reds          no va en la versión pública
+//   Pruebas    dev.reds          mediciones          armero.reds     presta armas (no van en la versión pública)
 //
 // No cambiar de nombre ni borrar archivos ya publicados: quien actualice copiando encima se quedaría con el
 // viejo, y dos clases iguales impiden que compilen todos los mods.
@@ -129,6 +129,11 @@ public class Ajustes extends ScriptableSystem {
 
   public static func Dame(game: GameInstance) -> ref<Ajustes> {
     return GameInstance.GetScriptableSystemsContainer(game).Get(n"BlackRecoilNC.Ajustes") as Ajustes;
+  }
+
+  // El reloj del juego, en segundos: se detiene en pausa y va más lento con el tiempo ralentizado
+  public static func Ahora(jugador: wref<PlayerPuppet>) -> Float {
+    return EngineTime.ToFloat(GameInstance.GetSimTime(jugador.GetGame()));
   }
 
   @if(ModuleExists("ModSettingsModule"))

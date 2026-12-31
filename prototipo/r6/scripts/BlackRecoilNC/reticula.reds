@@ -25,7 +25,7 @@ public class Reticula extends DelayCallback {
     this.jugador = jugador;
     this.meta = ClampF(lejos, this.meta, 6.0);
     this.cola = 0.0;
-    let ahora: Float = this.Ahora();
+    let ahora: Float = Ajustes.Ahora(this.jugador);
     if !this.activa || ahora - this.reloj > 0.5 {   // si el aviso se perdió, se vuelve a pedir
       this.activa = true;
       this.reloj = ahora;
@@ -38,7 +38,7 @@ public class Reticula extends DelayCallback {
       this.activa = false;
       return;
     };
-    let ahora: Float = this.Ahora();
+    let ahora: Float = Ajustes.Ahora(this.jugador);
     let dt: Float = ClampF(ahora - this.reloj, 0.0, 0.1);
     this.reloj = ahora;
     // Abre en unos 0.05 s, como sube la patada, y cierra al ritmo de RoN (9 por segundo)
@@ -72,10 +72,6 @@ public class Reticula extends DelayCallback {
 
   private func Pedir() -> Void {
     GameInstance.GetDelaySystem(this.jugador.GetGame()).DelayCallback(this, 0.001, false);
-  }
-
-  private func Ahora() -> Float {
-    return EngineTime.ToFloat(GameInstance.GetSimTime(this.jugador.GetGame()));
   }
 }
 

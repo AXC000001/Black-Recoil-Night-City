@@ -17,4 +17,6 @@ i=0   # los plugins de RED4ext traen sus scripts aparte; RedFunctions trae uno p
 while read -r f; do i=$((i+1)); mkdir -p "$TRABAJO/todos/r6/scripts/_plugins/$i"; cp "$f" "$TRABAJO/todos/r6/scripts/_plugins/$i/"; done \
   < <(find "$MODS" -path "*red4ext/plugins*" -name "*.reds" ! -path "*2_31*" ! -path "*2_50*")
 rm -rf "$TRABAJO/todos/r6/scripts/BlackRecoilNC"; cp -r "$TRABAJO/solo/r6/scripts/BlackRecoilNC" "$TRABAJO/todos/r6/scripts/"
-for v in solo publica todos; do compila $v & done; wait
+for v in solo publica todos; do compila $v > "$TRABAJO/$v.txt" & done; wait
+cat "$TRABAJO"/{solo,publica,todos}.txt
+[ "$(cat "$TRABAJO"/{solo,publica,todos}.txt | grep -c "Compilation complete")" = 3 ] || { echo "NO COMPILA"; exit 1; }
