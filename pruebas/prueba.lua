@@ -27,7 +27,7 @@ local medido = { retomadas = 0, motivo = 0, reescritoEstado = 4, reescritoAviso 
 local dadas, devueltas = {}, 0
 medido.Armero = function() return { Dar = function(_, _, id) dadas[#dadas + 1] = id; return "Lista" end,
     Prestadas = function() return #dadas end, Devolver = function() devueltas = devueltas + 1 end } end
-local boton
+local boton, escrito
 local script = { dev = medido,
     perfil = { nombre = "Fusil", ciclo = 0.133, subida = 0.05, vuelta = 0.14 }, opciones = opciones, valores = opciones,
     ProbarPreset = function(_, n) preset = n end, ProbarBarras = function() end }
@@ -59,7 +59,7 @@ ImGui = setmetatable({
     Begin = function() ventanas = ventanas + 1; return true end,
     Checkbox = function(_, v) if pulsar then pulsar = false; return not v end return v end,
     SliderFloat = function(n, v) if mover and n:find("Ladeo") then return mover, true end return v, false end,
-    Button = function(n) return boton ~= nil and n:find(boton) ~= nil end, InputText = function(_, v) return v end, GetCursorScreenPos = function() return 0, 0 end,
+    Button = function(n) return boton ~= nil and n:find(boton) ~= nil end, InputText = function(_, v) return escrito or v end, GetCursorScreenPos = function() return 0, 0 end,
 }, { __index = function() return function() return 1 end end })
 
 local medir = CARGAR_MEDIR()
@@ -122,11 +122,16 @@ assert(preset == 3, "mover una barra no pasa a Tu build")
 
 -- Cada botón pide su arma, la caja de texto la suya, y todo se puede devolver
 for nombre, id in pairs({ ["^Carnage$"] = "Items.Preset_Carnage_Default", ["^Rasetsu$"] = "Items.Preset_Tech_Sniper_Rifle_Default",
-                          ["^Dar$"] = "Items.Preset_Carnage_Mox" }) do
+                          ["^Dar$"] = "Items.Preset_Carnage_Mox", ["^Malorian$"] = "Items.Preset_Silverhand_3516" }) do
     boton = nombre; cuadro(); boton = nil
     assert(dadas[#dadas] == id, nombre .. " dio " .. tostring(dadas[#dadas]))
 end
-assert(#dadas == 3, "se dieron de mas: " .. #dadas)
+for _, texto in ipairs({ " Preset_Silverhand_3516 ", "Items.Preset_Silverhand_3516" }) do   -- con o sin "Items."
+    escrito = texto; boton = "^Dar$"; cuadro(); boton = nil
+    assert(dadas[#dadas] == "Items.Preset_Silverhand_3516", dadas[#dadas])
+end
+escrito = nil
+assert(#dadas == 6, "se dieron de mas: " .. #dadas)
 boton = "^Devolver"; cuadro(); boton = nil
 assert(devueltas == 1, "no devuelve")
 

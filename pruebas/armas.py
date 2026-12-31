@@ -82,10 +82,10 @@ if __name__=="__main__":
     GRUPO={"Pistolas":"Pistola","Revolveres":"Revolver","Escopetas":"Escopeta","Francotiradores":"Francotirador","Fusiles de precision":"Fusil de precision","Fusiles":"Fusil","Subfusiles":"Subfusil","Ametralladoras":"Ametralladora"}
     for g,l in re.findall(r'\{ "([^"]+)", "([^"]+)" \},',panel.split("local ARMAS")[1].split("local otra")[0]):
         for x in l.split():
-            n="Preset_"+x.split("=")[-1]+"_Default"; t=campo(n,r'itemType = "ItemType\.(\w+)"'); vistas.add(n)
+            n="Preset_"+(x.split("=")[1] if "=" in x else x+"_Default"); t=campo(n,r'itemType = "ItemType\.(\w+)"'); vistas.add(n)
             assert n in rec and clases[t].nombre==GRUPO[g],(g,n,t)
     # y están todas, menos el lanzacohetes, que V no usa
-    todas={n for n in rec if re.fullmatch(r"Preset_\w+_Default",n) and campo(n,r'itemType = "ItemType\.(\w+)"') in clases}
+    todas={n for n in rec if re.fullmatch(r"Preset_\w+_Default|Preset_Base_Slaughtomatic|Preset_Silverhand_3516",n) and campo(n,r'itemType = "ItemType\.(\w+)"') in clases}
     assert todas-vistas=={"Preset_RocketLauncher_Default"},todas^vistas
     print("clase              arma              calibre vuelve trepa | ciclo mira/cadera | 1a bala antes  ahora | última mira/cadera | ladeo empuje")
     for t,n,k,ca,vu,tr,ci,cj,an,a,b,c,la,em in sorted(filas,key=lambda x:(x[0],x[9])):
