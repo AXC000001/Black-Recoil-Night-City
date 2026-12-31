@@ -10,17 +10,20 @@ MENU = re.compile(r'"ModSettings\.(?:category|displayName|description|displayVal
 TEXTO = re.compile(r'this\.Text\("([^"]*)",\s*"([^"]+)"\);')
 
 def sin_dev(s):
-    # La casilla Modo dev y los dos métodos que solo usa el panel
-    s = re.sub(r"\n  // Solo en la versión de pruebas[^\n]*\n(?:  @[^\n]*\n)+  public let modoDev[^\n]*\n", "", s)
-    return re.sub(r"  // Modo dev: [^\n]*\n  public func Probar\w+\(.*?\n  \}\n\n", "", s, flags=re.S)
+    # Los tramos entre //dev{ y //dev}, con una línea en blanco de las que los rodean, y las líneas que acaban en //dev
+    s = re.sub(r"\n?[ \t]*//dev\{[^\n]*\n.*?//dev\}\n", "\n", s, flags=re.S)
+    s = re.sub(r"[^\n]*//dev\n", "", s)
+    return re.sub(r"\n{3,}", "\n\n", s)
 
 archivos = {}
 for f in sorted(glob.glob(os.path.join(RAIZ, "prototipo", "r6", "scripts", "BlackRecoilNC", "*.reds"))):
+    if os.path.basename(f) == "dev.reds": continue
     s = sin_dev(io.open(f, encoding="utf-8").read())
-    assert not re.search("Probar|modoDev|Modo dev\"", s), f
+    assert not re.search(r"Probar|modoDev|\bdev\.\w|//dev|Diagnostico", s.replace("dev.reds", "")), f
+    s = re.sub(r"//   Pruebas    dev\.reds[^\n]*\n", "", s)
     archivos[os.path.basename(f)] = s
 
-menu = set(MENU.findall(archivos["ajustes.reds"])) - IGUALES
+menu = set(MENU.findall(archivos["opciones.reds"])) - IGUALES
 es = dict(TEXTO.findall(archivos["idioma.reds"]))
 assert menu == set(es), f"Sin traducir: {menu - set(es)}. De más: {set(es) - menu}"
 

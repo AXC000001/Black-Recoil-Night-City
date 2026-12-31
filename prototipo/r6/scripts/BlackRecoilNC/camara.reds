@@ -1,14 +1,15 @@
 // Black Recoil - Night City. Copyright (C) 2026 AXC000001
 // SPDX-License-Identifier: GPL-3.0-only
 
-// Black Recoil Night City - prototipo A4: ladeo y empuje de FOV por disparo.
+// Black Recoil Night City - VISUAL: ladeo y empuje de FOV por disparo.
 //
 // Solo es visual: el ladeo gira sobre el eje de la vista y el empuje cierra un poco el FOV, así
-// que la mira no sale del centro. Corre por cuadro únicamente mientras dura el golpe (~0.13 s).
+// que la mira no sale del centro. Corre por cuadro únicamente mientras dura el golpe (0.06 a 0.35 s).
 module BlackRecoilNC
 
 public class Sacudida extends DelayCallback {
   private let jugador: wref<PlayerPuppet>;
+  private let ajustes: wref<Ajustes>;
   private let activa: Bool;
   private let inicio: Float;
   private let duracion: Float;
@@ -31,29 +32,24 @@ public class Sacudida extends DelayCallback {
   private let fovUltimo: Float;     // cuándo se escribió por última vez
   private let fovListo: Bool;       // ya se comprobó la base en este golpe
   private let ultimo: Float;        // última vez que se pidió el siguiente cuadro
+  private let enEstado: Bool;       //dev
 
-  public static func Disparo(jugador: ref<PlayerPuppet>, arma: ref<WeaponObject>) -> Void {
-    if !IsDefined(jugador) || !IsDefined(arma) {
-      return;
-    };
-    let game: GameInstance = jugador.GetGame();
-    let ajustes: ref<Ajustes> = Ajustes.Dame(game);
-    if !IsDefined(ajustes) || !ajustes.Lleva(arma) {
-      return;
-    };
+  public static func Disparo(jugador: ref<PlayerPuppet>, ajustes: ref<Ajustes>) -> Void {
     if !IsDefined(jugador.brncSacudida) {
       jugador.brncSacudida = new Sacudida();
       jugador.brncSacudida.jugador = jugador;
+      jugador.brncSacudida.ajustes = ajustes;
       jugador.brncSacudida.lado = 1.0;
     };
-    ajustes.reticula.Disparo(jugador, ajustes.mano.Stat(gamedataStatType.RecoilKickMax));
     jugador.brncSacudida.Empezar(ajustes);
   }
 
   private func Empezar(ajustes: ref<Ajustes>) -> Void {
     this.lado = -this.lado;
-    this.ladeo = ajustes.valores.ladeo * ajustes.perfil.ladeo * this.lado;
-    this.empuje = ajustes.valores.empuje * ajustes.perfil.empuje;
+    // Como en RoN, con el calor al máximo se siente un 30% más
+    let extra: Float = 1.0 + 0.3 * ajustes.calor.calor;
+    this.ladeo = ajustes.valores.ladeo * ajustes.perfil.ladeo * extra * this.lado;
+    this.empuje = ajustes.valores.empuje * ajustes.perfil.empuje * extra;
     this.ladeoPrevio = this.ladeoPuesto;
     this.empujePrevio = this.empujePuesto;
     this.inicio = this.Ahora();
@@ -96,8 +92,8 @@ public class Sacudida extends DelayCallback {
     return ClampF((this.Ahora() - this.inicio) / this.duracion, 0.0, 1.0);
   }
 
-  // Lo que quedaba del golpe anterior se apaga mientras el nuevo sube
-  // y vuelve. Con el pico a la mitad es una onda pareja; antes de la mitad, un golpe seco.
+  // Lo que quedaba del golpe anterior se apaga mientras el nuevo sube y vuelve. Con el pico a la mitad
+  // es una onda pareja; antes de la mitad, un golpe seco.
   private func Mezcla(previo: Float, golpe: Float, p: Float) -> Float {
     if p >= 1.0 {
       return 0.0;
@@ -117,20 +113,23 @@ public class Sacudida extends DelayCallback {
     };
     let camara: ref<FPPCameraComponent> = this.jugador.GetFPPCameraComponent();
     if IsDefined(camara) {
-      this.PonerLadeo(camara, this.Mezcla(this.ladeoPrevio, this.ladeo, this.Avance()), 1);
+      this.enEstado = true;   //dev
+      this.PonerLadeo(camara, this.Mezcla(this.ladeoPrevio, this.ladeo, this.Avance()));
+      this.enEstado = false;   //dev
     };
   }
 
   // Suma lo nuestro a la cámara limpia. Si sigue como la dejamos (o se lee lo mismo que la vez
   // pasada), la limpia es la que ya se sabía; si no, alguien (el juego, Shift) la reescribió y lo
   // leído ya viene limpio.
-  private func PonerLadeo(camara: ref<FPPCameraComponent>, ladeo: Float, lugar: Int32) -> Void {
-    let ajustes: ref<Ajustes> = Ajustes.Dame(this.jugador.GetGame());
+  private func PonerLadeo(camara: ref<FPPCameraComponent>, ladeo: Float) -> Void {
     let giro: Quaternion = camara.GetLocalOrientation();
     if !Sacudida.Iguales(giro, this.giroEscrito) {
-      if this.ladeoPuesto != 0.0 && IsDefined(ajustes) {
-        ajustes.Reescrito(lugar);
+      //dev{
+      if this.ladeoPuesto != 0.0 {
+        this.ajustes.dev.Reescrito(this.enEstado);
       };
+      //dev}
       if !Sacudida.Iguales(giro, this.giroLeido) {
         this.giroLimpio = giro;
       };
@@ -139,9 +138,7 @@ public class Sacudida extends DelayCallback {
     this.giroEscrito = this.giroLimpio * Sacudida.Giro(ladeo);
     camara.SetLocalOrientation(this.giroEscrito);
     this.ladeoPuesto = ladeo;
-    if IsDefined(ajustes) {
-      ajustes.ladeoAhora = ladeo;
-    };
+    this.ajustes.dev.ladeoAhora = ladeo;   //dev
   }
 
   private func Poner(ladeo: Float, empuje: Float) -> Void {
@@ -150,14 +147,11 @@ public class Sacudida extends DelayCallback {
       return;
     };
     if ladeo != 0.0 || this.ladeoPuesto != 0.0 {
-      this.PonerLadeo(camara, ladeo, 2);
+      this.PonerLadeo(camara, ladeo);
     };
     this.PonerFov(camara, empuje);
     this.empujePuesto = empuje;
-    let ajustes: ref<Ajustes> = Ajustes.Dame(this.jugador.GetGame());
-    if IsDefined(ajustes) {
-      ajustes.empujeAhora = this.empujePuesto;
-    };
+    this.ajustes.dev.empujeAhora = empuje;   //dev
   }
 
   // El juego no aplica el FOV de golpe: en cada cuadro se acerca al valor pedido (medido: 2 por
@@ -244,21 +238,3 @@ public class Sacudida extends DelayCallback {
 
 @addField(PlayerPuppet)
 let brncSacudida: ref<Sacudida>;
-
-// Corre en cada cuadro, con cualquier arma y postura. Reflex y Shift no lo tocan.
-@wrapMethod(StaminaTransition)
-protected func OnUpdate(timeDelta: Float, stateContext: ref<StateContext>, scriptInterface: ref<StateGameScriptInterface>) -> Void {
-  wrappedMethod(timeDelta, stateContext, scriptInterface);
-  let jugador: ref<PlayerPuppet> = scriptInterface.executionOwner as PlayerPuppet;
-  if !IsDefined(jugador) {
-    return;
-  };
-  if IsDefined(jugador.brncSacudida) {
-    jugador.brncSacudida.Repasar();
-  };
-  let ajustes: ref<Ajustes> = Ajustes.Dame(jugador.GetGame());
-  if IsDefined(ajustes) {
-    ajustes.Atender();
-    ajustes.calor.Vigilar();
-  };
-}

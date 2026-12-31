@@ -1,11 +1,12 @@
-"""Corre prueba.lua con el LuaJIT de Garry's Mod (CET también usa LuaJIT). Solo lee la DLL."""
+"""Corre prueba.lua con un LuaJIT de otro programa (CET también usa LuaJIT). Solo lee la DLL.
+Uso: LUAJIT=<ruta a la DLL> python correr.py   p. ej. lua51.dll de OBS Studio o lua_shared.dll de Garry's Mod"""
 import ctypes, os, sys
-BIN = os.environ["GMOD_BIN"]   # carpeta con lua_shared.dll, p. ej. ...\GarrysMod\bin\win64
+DLL = os.path.abspath(os.environ["LUAJIT"])
 aqui = os.path.dirname(os.path.abspath(__file__))
 mod = os.path.join(aqui, r"..\prototipo\bin\x64\plugins\cyber_engine_tweaks\mods\BlackRecoilNC")
 mod = os.path.normpath(mod).replace("\\", "/")
-os.add_dll_directory(BIN)
-L = ctypes.CDLL(os.path.join(BIN, "lua_shared.dll"))
+os.add_dll_directory(os.path.dirname(DLL))
+L = ctypes.CDLL(DLL)
 P, S, I = ctypes.c_void_p, ctypes.c_char_p, ctypes.c_int
 L.luaL_newstate.restype = P
 L.luaL_openlibs.argtypes = [P]

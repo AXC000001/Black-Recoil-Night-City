@@ -112,3 +112,24 @@ if os.path.exists(ruta):
         for a, b in (0, 1), (1, 40), (40, 85), (85, 101):
             v = [float(r["kickmax"]) / float(r["fuerza_mod"]) for r in filas if a <= float(r["stamina"]) < b]
             if v: print(f"  {a:3}-{b - 1:3}: de {min(v):.2f} a {max(v):.2f} ({len(v)} balas)")
+
+# ¿Llega la mira a donde el mod quería? Solo ráfagas (el primer tiro es el punto de partida) y mejor sin mover el ratón
+ruta = os.path.join(carpeta, "golpe.csv")
+if os.path.exists(ruta):
+    porsesion = collections.defaultdict(list)
+    for r in leer("golpe.csv"): porsesion[r["sesion"]].append({k: float(v) for k, v in r.items() if k != "sesion"})
+    for sesion, balas in porsesion.items():
+        vista, inicio, fallos = vistas[sesion], None, collections.defaultdict(list)
+        for i, b in enumerate(balas):
+            k = bisect.bisect_left(vista, (b["t"] - 0.001,))
+            if k >= len(vista): continue
+            if i == 0 or b["t"] - balas[i - 1]["t"] > 0.6: inicio, numero = vista[k], 0
+            else: numero += 1
+            sig = balas[i + 1]["t"] - 0.005 if i + 1 < len(balas) else 1e9
+            meta = (-b["meta_izquierda"], b["meta_arriba"])
+            tramo = [(dif(v[2], inicio[2]) * math.cos(math.radians(v[1])), v[1] - inicio[1])
+                     for v in vista[k:] if v[0] <= min(b["t"] + 0.09, sig)] if k < len(vista) else []
+            if tramo: fallos[min(numero, 10) // 5].append((min(math.dist(p, meta) for p in tramo), math.hypot(*meta)))
+        print(f"\n{sesion}  a cuánto pasó la mira de su meta (mediana), por bala de la ráfaga:")
+        for g, v in sorted(fallos.items()):
+            print(f"  {('1 a 5', '6 a 10', '11 o más')[g]:9}: {st.median(a for a, _ in v):.2f} grados, con la meta a {st.median(b for _, b in v):.2f} ({len(v)} balas)")

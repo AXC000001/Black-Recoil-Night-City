@@ -91,25 +91,26 @@ The code and its comments are in Spanish. The mod wraps game methods and never r
 
 | Folder | Contents |
 |---|---|
-| `prototipo/r6/scripts/BlackRecoilNC` | The mod (redscript) |
+| `prototipo/r6/scripts/BlackRecoilNC` | The mod (redscript). The header of `ajustes.reds` lists what each file does. |
 | `prototipo/bin/.../BlackRecoilNC` | Development panel for Cyber Engine Tweaks that measures every shot. Not included in the downloads. |
 | `pruebas` | Simulations and checks that run outside the game |
-| `herramientas` | Packaging, log analysis and images |
+| `herramientas` | Packaging, compiling, log analysis and images |
 
 To build the package into `publicar/dist` (Python 3, no dependencies):
 
 ```powershell
-python herramientas/publicar.py 0.1.1
+python herramientas/publicar.py 0.1.2
 ```
 
-This removes the development panel and checks that every menu text has a Spanish translation.
+This removes the development code and checks that every menu text has a Spanish translation.
 
 To run the development version, copy `prototipo/r6` and `prototipo/bin` into the game folder and turn on **Pruebas → Modo dev** in the settings.
 
 Some scripts need extra setup:
 
 - `pruebas/armas.py` reads the REDmod tweaks. Set `CP2077` to the game folder.
-- `pruebas/correr.py` needs LuaJIT. Set `GMOD_BIN` to a folder with the 64-bit `lua_shared.dll` from Garry's Mod.
+- `pruebas/correr.py` needs LuaJIT. Set `LUAJIT` to a 64-bit DLL, such as `lua51.dll` from OBS Studio.
+- `herramientas/compilar.sh` compiles the mod without opening the game. Its header lists the variables it needs.
 - `herramientas/portada.py` and `herramientas/figuras.py` need Pillow.
 
 </details>

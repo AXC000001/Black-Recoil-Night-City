@@ -1,7 +1,7 @@
 // Black Recoil - Night City. Copyright (C) 2026 AXC000001
 // SPDX-License-Identifier: GPL-3.0-only
 
-// Black Recoil Night City - la fuerza del culatazo va DENTRO del multiplicador del cansancio.
+// Black Recoil Night City - CULATAZO: la fuerza va DENTRO del multiplicador del cansancio.
 //
 // El juego guarda los modificadores por stat, tipo y valor, y dos iguales comparten ficha. Con uno
 // nuestro aparte, al valer los dos 2.0 (cadera caliente y sin stamina) uno borraba la ficha del otro,
@@ -17,6 +17,10 @@ private let brncHay: Bool;
 @addField(PlayerWeaponHandlingModifiers)
 private let brncFuerza: Float;
 
+// Iguala la patada mínima a la máxima: la suerte ya va en la fuerza (ver Golpe.Sortear)
+@addField(PlayerWeaponHandlingModifiers)
+private let brncPareja: Float;
+
 // Qué parte del castigo por cansancio se deja pasar: 1 como el juego, 0 nada
 @addField(PlayerWeaponHandlingModifiers)
 private let brncParte: Float;
@@ -26,7 +30,7 @@ private let brncParte: Float;
 private let brncCansancio: Float;
 
 @addMethod(PlayerWeaponHandlingModifiers)
-public func BrncPatada(arma: EntityID, fuerza: Float, parte: Float) -> Void {
+public func BrncPatada(arma: EntityID, fuerza: Float, pareja: Float, parte: Float) -> Void {
   if !this.brncHay || NotEquals(this.brncArma, arma) {
     this.BrncLimpiar();
     if this.brncCansancio <= 0.0 {
@@ -40,6 +44,7 @@ public func BrncPatada(arma: EntityID, fuerza: Float, parte: Float) -> Void {
     };
   };
   this.brncFuerza = fuerza;
+  this.brncPareja = pareja;
   this.brncParte = parte;
   let stats: ref<StatsSystem> = GameInstance.GetStatsSystem(this.m_player.GetGame());
   let nadie: EntityID;
@@ -94,28 +99,14 @@ private func BrncCansado(valor: Float) -> Float {
   return valor > 1.0 ? 1.0 + (valor - 1.0) * this.brncParte : valor;
 }
 
-@wrapMethod(PlayerWeaponHandlingModifiers)
-private func UpdateModifier(statsSystem: ref<StatsSystem>, newValue: Float, rightWeaponId: EntityID, leftWeaponId: EntityID, modifier: wref<gameConstantStatModifierData>) -> Void {
-  let valor: Float = newValue;
-  let nuestra: Bool = this.brncHay && Equals(rightWeaponId, this.brncArma);
-  if this.brncHay && !nuestra {
-    // Ya es otra arma: limpiar la vieja antes de perderle la pista. También se suelta EnMano, o el
-    // repaso de 5 por segundo volvería a poner la patada en la vieja y dejaría pegada la de la nueva
-    this.BrncSoltar();
-    let ajustes: ref<Ajustes> = Ajustes.Dame(this.m_player.GetGame());
-    if IsDefined(ajustes) {
-      ajustes.Soltar(3);
-    };
+// El valor que lleva este modificador en el arma del mod, a partir del que pide el juego por el cansancio
+@addMethod(PlayerWeaponHandlingModifiers)
+private func BrncValor(stat: gamedataStatType, pedido: Float) -> Float {
+  if Equals(stat, gamedataStatType.RecoilKickMax) {
+    return this.BrncCansado(pedido) * this.brncFuerza;
   };
-  if PlayerWeaponHandlingModifiers.BrncEsPatada(modifier.statType) {
-    this.brncCansancio = newValue;
-    if nuestra {
-      valor = this.BrncCansado(newValue) * this.brncFuerza;
-    };
-  } else {
-    if nuestra && PlayerWeaponHandlingModifiers.BrncEsAbanico(modifier.statType) {
-      valor = this.BrncCansado(newValue);
-    };
+  if Equals(stat, gamedataStatType.RecoilKickMin) {
+    return this.BrncCansado(pedido) * this.brncFuerza * this.brncPareja;
   };
-  wrappedMethod(statsSystem, valor, rightWeaponId, leftWeaponId, modifier);
+  return PlayerWeaponHandlingModifiers.BrncEsAbanico(stat) ? this.BrncCansado(pedido) : pedido;
 }

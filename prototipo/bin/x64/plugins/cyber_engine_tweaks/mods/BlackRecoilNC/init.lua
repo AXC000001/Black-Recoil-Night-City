@@ -12,7 +12,8 @@
 --   fuerza.csv    por cada bala, patada del juego y por cuánto la multiplica el mod
 --   arma.csv      por cada bala, categoría que el mod le dio al arma, postura y tiempos
 --   ladeo.csv     ladeo visto y pedido, y qué repaso encontró la cámara reescrita por otro mod
---   retomar.csv  cada vez que el juego soltó el arma en la mano y el mod la retomó, y por qué
+--   golpe.csv     por cada bala, a dónde debía llegar la mira y cuánto del golpe anterior se descontó
+--   retomar.csv   cada vez que el juego soltó el arma en la mano y el mod la retomó, y por qué
 --   camara.csv    en esos cuadros, ladeo y FOV que se ven y los que pide el mod
 local Medidor = require("medir")
 
@@ -29,8 +30,8 @@ local APUNTANDO = 6      -- gamePSMUpperBodyStates.Aim
 
 local t, sesion = 0, ""
 local dev, consola, dibujo = false, false, true
-local fDisparos, fMuestras, fCamara, fDispersion, fFuerza, fLadeo, fArma, fRetomar
-local retomadas
+local archivos = {}
+local retomadas, golpes
 local armaId, municion, armaNombre, stats
 local ultimoDisparo, ultimoVolcado, ultimaLectura = -99, 0, -99
 local balas, cuenta, total = {}, {}, 0
@@ -44,11 +45,39 @@ reiniciar()
 
 local function num(v) return v and string.format("%.4f", v) or "" end
 
-local function abrir(nombre, cabecera)
-    local f = io.open(nombre, "a")
-    if not f then aviso = "No pude abrir " .. nombre; return nil end
-    if f:seek("end") == 0 then f:write(cabecera, "\n") end
-    return f
+-- Un archivo por tema. Sus columnas no se cambian: los CSV crecen de una sesión a otra
+local CABECERAS = {
+    disparos = "sesion,t,arma,modo,stamina,municion,dir,sector,fuerza,derecha,arriba," .. table.concat(STATS, ","),
+    muestras = "sesion,t,arriba,rumbo,municion",
+    dispersion = "sesion,t,modo,municion," .. table.concat(DISPERSION, ","),
+    fuerza = "sesion,t,modo,municion,stamina,kickmax,fuerza_mod,calor,ajuste_fuerza,ajuste_desvio",
+    arma = "sesion,t,arma,categoria,modo,postura,ciclo,subida,vuelta,ads_aparte,preset,crece,cansancio",
+    golpe = "sesion,t,bala,meta_arriba,meta_izquierda,resto",
+    ladeo = "sesion,t,ladeo,ladeo_pedido,reescrito_consola,reescrito_estado,reescrito_aviso",
+    retomar = "sesion,t,arma,retomadas,motivo",
+    camara = "sesion,t,ladeo,fov,ladeo_pedido,empuje_pedido,ajuste_ladeo,ajuste_empuje,municion",
+}
+
+local function abrirTodos()
+    for nombre, cabecera in pairs(CABECERAS) do
+        local f = io.open(nombre .. ".csv", "a")
+        if f then
+            if f:seek("end") == 0 then f:write(cabecera, "\n") end
+            archivos[nombre] = f
+        else
+            aviso = "No pude abrir " .. nombre .. ".csv"
+        end
+    end
+end
+
+local function escribir(nombre, fila)
+    local f = archivos[nombre]
+    if f then f:write(table.concat(fila, ","), "\n") end
+end
+
+local function conStats(fila, lista, valores)
+    for _, s in ipairs(lista) do fila[#fila + 1] = num(valores[s]) end
+    return fila
 end
 
 local medidor = Medidor.nuevo(function(d)
@@ -58,28 +87,16 @@ local medidor = Medidor.nuevo(function(d)
         balas[#balas + 1] = d
         if #balas > PUNTOS then table.remove(balas, 1) end
     end
-    if not fDisparos then return end
-    local fila = { sesion, num(d.t), d.arma, d.apuntando and "ads" or "cadera", num(d.stamina),
-                   d.municion, num(d.dir), d.sector and Medidor.NOMBRES[d.sector] or "nada",
-                   num(d.fuerza), num(d.der), num(d.arr) }
-    for _, s in ipairs(STATS) do fila[#fila + 1] = num(d.stats[s]) end
-    fDisparos:write(table.concat(fila, ","), "\n")
-    if fFuerza then
-        fFuerza:write(table.concat({ sesion, num(d.t), d.apuntando and "ads" or "cadera", d.municion,
-            num(d.stamina), num(d.stats.RecoilKickMax), num(d.fuerzaMod), num(d.calor),
-            num(d.opFuerza), num(d.opDesvio) }, ","), "\n")
+    local modo = d.apuntando and "ads" or "cadera"
+    escribir("disparos", conStats({ sesion, num(d.t), d.arma, modo, num(d.stamina), d.municion, num(d.dir),
+        d.sector and Medidor.NOMBRES[d.sector] or "nada", num(d.fuerza), num(d.der), num(d.arr) }, STATS, d.stats))
+    escribir("fuerza", { sesion, num(d.t), modo, d.municion, num(d.stamina), num(d.stats.RecoilKickMax),
+        num(d.fuerzaMod), num(d.calor), num(d.opFuerza), num(d.opDesvio) })
+    if d.categoria then
+        escribir("arma", { sesion, num(d.t), d.arma, d.categoria, modo, num(d.postura), num(d.ciclo), num(d.subida),
+            num(d.vuelta), num(d.stats.RecoilUseDifferentStatsInADS), d.preset, num(d.opCrece), num(d.opCansancio) })
     end
-    if fArma and d.categoria then
-        fArma:write(table.concat({ sesion, num(d.t), d.arma, d.categoria, d.apuntando and "ads" or "cadera",
-            num(d.postura), num(d.ciclo), num(d.subida), num(d.vuelta),
-            num(d.stats.RecoilUseDifferentStatsInADS),
-            d.preset, num(d.opCrece), num(d.opCansancio) }, ","), "\n")
-    end
-    if fDispersion then
-        fila = { sesion, num(d.t), d.apuntando and "ads" or "cadera", d.municion }
-        for _, s in ipairs(DISPERSION) do fila[#fila + 1] = num(d.stats[s]) end
-        fDispersion:write(table.concat(fila, ","), "\n")
-    end
+    escribir("dispersion", conStats({ sesion, num(d.t), modo, d.municion }, DISPERSION, d.stats))
 end)
 
 local function leerStats(arma)
@@ -95,7 +112,7 @@ local function estaApuntando(jugador)
     return bb ~= nil and bb:GetInt(defs.PlayerStateMachine.UpperBody) == APUNTANDO
 end
 
--- Los valores del script (camara.reds)
+-- El centro del mod (ajustes.reds); en su campo dev está lo que se mide (dev.reds)
 local function ajustes()
     return Game.GetScriptableSystemsContainer():Get("BlackRecoilNC.Ajustes")
 end
@@ -110,13 +127,19 @@ local function paso()
     local arma = jugador and ScriptedPuppet.GetActiveWeapon(jugador)
     if not arma then soltarArma(); return end
 
-    local s = ajustes()
-    if s and s.retomadas ~= retomadas then
-        if retomadas and fRetomar then
-            fRetomar:write(table.concat({ sesion, num(t), TDBID.ToStringDEBUG(arma:GetItemID().id),
-                s.retomadas, s.motivo }, ","), "\n")
+    local a = ajustes()
+    local m = a and a.dev
+    if m and m.retomadas ~= retomadas then
+        if retomadas then
+            escribir("retomar", { sesion, num(t), TDBID.ToStringDEBUG(arma:GetItemID().id), m.retomadas, m.motivo })
         end
-        retomadas = s.retomadas
+        retomadas = m.retomadas
+    end
+    if m and m.balas ~= golpes then
+        if golpes then
+            escribir("golpe", { sesion, num(t), m.balas, num(m.metaArriba), num(m.metaIzquierda), num(m.resto) })
+        end
+        golpes = m.balas
     end
 
     local v = Game.GetCameraSystem():GetActiveCameraForward()
@@ -135,12 +158,11 @@ local function paso()
     medidor:cuadro(t, arriba, rumbo)
     if ahora < municion then
         stats = leerStats(arma)
-        local a = ajustes()
         local p = a and a.perfil
         medidor:disparo(t, {
-            categoria = p and p.nombre, postura = a and a.posturaAhora,
+            categoria = p and p.nombre, postura = m and m.posturaAhora,
             ciclo = p and p.ciclo, subida = p and p.subida, vuelta = p and p.vuelta,
-            fuerzaMod = a and a.fuerzaAhora, calor = a and a.calorAhora,
+            fuerzaMod = m and m.fuerzaAhora, calor = m and m.calorAhora,
             opFuerza = a and a.valores.fuerza, opDesvio = a and a.valores.desvio,
             preset = a and a.valores.nombre, opCrece = a and a.valores.crece, opCansancio = a and a.valores.cansancio,
             arma = armaNombre, stats = stats, municion = ahora, apuntando = estaApuntando(jugador),
@@ -151,18 +173,14 @@ local function paso()
     end
     municion = ahora
 
-    if fMuestras and t - ultimoDisparo <= COLA then
-        fMuestras:write(sesion, ",", num(t), ",", num(arriba), ",", num(rumbo), ",", ahora, "\n")
-        local a, camara = ajustes(), Game.GetCameraSystem()
-        if a and fCamara then
-            local der, arr = camara:GetActiveCameraRight(), camara:GetActiveCameraUp()
-            fCamara:write(table.concat({ sesion, num(t), num(Medidor.aLadeo(der.z, arr.z)),
-                num(camara:GetActiveCameraFOV()), num(a.ladeoAhora), num(a.empujeAhora),
-                num(a.valores.ladeo), num(a.valores.empuje), ahora }, ","), "\n")
-            if fLadeo then
-                fLadeo:write(table.concat({ sesion, num(t), num(Medidor.aLadeo(der.z, arr.z)), num(a.ladeoAhora),
-                    0, a.reescritoEstado, a.reescritoAviso }, ","), "\n")
-            end
+    if t - ultimoDisparo <= COLA then
+        escribir("muestras", { sesion, num(t), num(arriba), num(rumbo), ahora })
+        if m then
+            local camara = Game.GetCameraSystem()
+            local ladeo = Medidor.aLadeo(camara:GetActiveCameraRight().z, camara:GetActiveCameraUp().z)
+            escribir("camara", { sesion, num(t), num(ladeo), num(camara:GetActiveCameraFOV()), num(m.ladeoAhora),
+                num(m.empujeAhora), num(a.valores.ladeo), num(a.valores.empuje), ahora })
+            escribir("ladeo", { sesion, num(t), num(ladeo), num(m.ladeoAhora), 0, m.reescritoEstado, m.reescritoAviso })
         end
     end
     if t - ultimaLectura > 0.5 then
@@ -173,16 +191,8 @@ end
 local function apagar()
     if not dev then return end
     soltarArma()
-    if fDisparos then fDisparos:close() end
-    if fMuestras then fMuestras:close() end
-    if fCamara then fCamara:close() end
-    if fDispersion then fDispersion:close() end
-    if fFuerza then fFuerza:close() end
-    if fLadeo then fLadeo:close() end
-    if fArma then fArma:close() end
-    if fRetomar then fRetomar:close() end
-    retomadas = nil
-    dev, fDisparos, fMuestras, fCamara, fDispersion, fFuerza, fLadeo, fArma, fRetomar = false, nil, nil, nil, nil, nil, nil, nil, nil
+    for _, f in pairs(archivos) do f:close() end
+    archivos, dev, retomadas, golpes = {}, false, nil, nil
 end
 
 local function prender()
@@ -191,15 +201,7 @@ local function prender()
     ultimoDisparo, ultimoVolcado, ultimaLectura = -99, t, -99
     sesion = os.date("%Y-%m-%d_%H-%M-%S")
     reiniciar()
-    fDisparos = abrir("disparos.csv",
-        "sesion,t,arma,modo,stamina,municion,dir,sector,fuerza,derecha,arriba," .. table.concat(STATS, ","))
-    fFuerza = abrir("fuerza.csv", "sesion,t,modo,municion,stamina,kickmax,fuerza_mod,calor,ajuste_fuerza,ajuste_desvio")
-    fDispersion = abrir("dispersion.csv", "sesion,t,modo,municion," .. table.concat(DISPERSION, ","))
-    fArma = abrir("arma.csv", "sesion,t,arma,categoria,modo,postura,ciclo,subida,vuelta,ads_aparte,preset,crece,cansancio")
-    fLadeo = abrir("ladeo.csv", "sesion,t,ladeo,ladeo_pedido,reescrito_consola,reescrito_estado,reescrito_aviso")
-    fRetomar = abrir("retomar.csv", "sesion,t,arma,retomadas,motivo")
-    fMuestras = abrir("muestras.csv", "sesion,t,arriba,rumbo,municion")
-    fCamara = abrir("camara.csv", "sesion,t,ladeo,fov,ladeo_pedido,empuje_pedido,ajuste_ladeo,ajuste_empuje,municion")
+    abrirTodos()
 end
 
 registerForEvent("onOverlayOpen", function() consola = true end)
@@ -229,14 +231,7 @@ registerForEvent("onUpdate", function(dt)
     end
     if t - ultimoVolcado > 2 then
         ultimoVolcado = t
-        if fDisparos then fDisparos:flush() end
-        if fMuestras then fMuestras:flush() end
-        if fCamara then fCamara:flush() end
-        if fDispersion then fDispersion:flush() end
-        if fFuerza then fFuerza:flush() end
-        if fLadeo then fLadeo:flush() end
-        if fArma then fArma:flush() end
-        if fRetomar then fRetomar:flush() end
+        for _, f in pairs(archivos) do f:flush() end
     end
 end)
 
@@ -300,7 +295,7 @@ local function panelDev()
     local a = ajustes()
     if armaId and a then
         ImGui.Text(string.format("%s   patada x%.2f   postura x%.2f", a.perfil and a.perfil.nombre or "El mod no la toca",
-            a.fuerzaAhora, a.posturaAhora))
+            a.dev.fuerzaAhora, a.dev.posturaAhora))
     end
     if stats then
         ImGui.Text(string.format("Dir %.1f   Abanico %.1f", stats.RecoilDir, stats.RecoilAngle))

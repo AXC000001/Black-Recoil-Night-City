@@ -1,10 +1,10 @@
 // Black Recoil - Night City. Copyright (C) 2026 AXC000001
 // SPDX-License-Identifier: GPL-3.0-only
 
-// Black Recoil Night City - la retícula se abre con el culatazo.
+// Black Recoil Night City - VISUAL: la retícula se abre con el culatazo.
 //
 // El juego la abre según la dispersión, que con las balas rectas siempre es 0. Aquí se le pasa la
-// patada de cada bala por la misma función. Es solo dibujo: las balas no leen nada de esto.
+// distancia a la que cada bala lleva la mira, por la misma función. Es solo dibujo: las balas no leen nada de esto.
 module BlackRecoilNC
 
 public class Reticula extends DelayCallback {
@@ -17,13 +17,13 @@ public class Reticula extends DelayCallback {
   private let reloj: Float;
   private let cola: Float;
 
-  // Se llama antes de preparar la siguiente bala: la patada del arma aún es la de esta
-  public func Disparo(jugador: ref<PlayerPuppet>, patada: Float) -> Void {
+  // lejos: a cuántos grados del centro llega la mira con esta bala
+  public func Disparo(jugador: ref<PlayerPuppet>, lejos: Float) -> Void {
     if this.ajustes.opciones.reticula <= 0.0 || !this.ajustes.Rectas() {
       return;                    // sin balas rectas, el juego ya la mueve
     };
     this.jugador = jugador;
-    this.meta = ClampF(patada, this.meta, 6.0);
+    this.meta = ClampF(lejos, this.meta, 6.0);
     this.cola = 0.0;
     let ahora: Float = this.Ahora();
     if !this.activa || ahora - this.reloj > 0.5 {   // si el aviso se perdió, se vuelve a pedir
@@ -82,23 +82,4 @@ public class Reticula extends DelayCallback {
 @addMethod(gameuiCrosshairBaseGameController)
 public func BrncAbrir(apertura: Vector2) -> Void {
   this.OnBulletSpreadChanged(apertura);
-}
-
-@wrapMethod(gameuiCrosshairBaseGameController)
-protected cb func OnPreIntro() -> Bool {
-  wrappedMethod();
-  let ajustes: ref<Ajustes> = Ajustes.Dame(this.GetGame());
-  if IsDefined(ajustes) {
-    ajustes.reticula.control = this;
-  };
-}
-
-@wrapMethod(gameuiCrosshairBaseGameController)
-protected cb func OnPreOutro() -> Bool {
-  wrappedMethod();
-  let ajustes: ref<Ajustes> = Ajustes.Dame(this.GetGame());
-  // La siguiente arma puede haber entrado antes de que salga esta
-  if IsDefined(ajustes) && ajustes.reticula.control == this {
-    ajustes.reticula.control = null;
-  };
 }

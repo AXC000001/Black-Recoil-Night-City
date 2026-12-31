@@ -1,8 +1,8 @@
 """Saca de la TweakDB (REDmod) todas las armas del juego y calcula, con los números de perfil.reds, su
 patada y cuánto se abren las balas en ráfaga. Sirve para ver si alguna queda rara sin entrar al juego.
-Es una estimación: la vuelta se supone lineal, y calidad, perks y accesorios no entran."""
-import random
-import re,glob,os,math
+Es una estimación: calidad, perks y accesorios no entran."""
+import glob,math,os,random,re
+import modelo
 R=os.path.join(os.environ["CP2077"],"tools","redmod","tweaks")   # CP2077: carpeta del juego, con REDmod instalado
 rec={}
 for f in glob.glob(R+r"\**\*.tweak",recursive=True):
@@ -40,39 +40,26 @@ def campo(n,c):
         if m: return m[1]
     return "?"
 
-AQUI=os.path.dirname(os.path.abspath(__file__))
-P=open(os.path.join(AQUI,r"..\prototipo\r6\scripts\BlackRecoilNC\perfil.reds"),encoding="utf-8").read()
-CAT={}
-for bloque in re.findall(r"((?:\s*case gamedataItemType\.\w+:)+)(.*?)break;",P,re.S):
-    n=lambda f,d:[float(x) for x in m[1].split(",")] if (m:=re.search(f+r"\((?:\"[^\"]+\", )?([\d., ]+)\)",bloque[1])) else d
-    dat=n("Patada",[1,1,2,1.3])+n("Calienta",[.25,.12,.35])+n("Camara",[1,1])
-    for t in re.findall(r"gamedataItemType\.(\w+)",bloque[0]): CAT[t]=dat
-def rafaga(v,c,mira,n=30,vueltas=150):
-    ciclo=v["CycleTime"]
+def ciclo(v):
+    c=v["CycleTime"]
     for b,t in (("NumShotsInBurst","CycleTime_Burst"),("NumShotsInBurstSecondary","CycleTime_BurstSecondary")):
-        if v.get(b,0)>1.5 and v.get(t,0)>0: ciclo=min(ciclo,v[t])
-    sube=min(max(v.get("RecoilTime",.05),.015),ciclo*.375); vuelve=min(.3,max(.07,ciclo*1.05))
-    queda=max(0,1-(ciclo-sube)/vuelve); esc,tope=(c[1],c[3]) if mira else (c[0],c[2]); cal=(c[5] if mira else c[4])*min(1,max(.6,ciclo/.085))
-    lo,hi=v["RecoilKickMin"]*esc,v["RecoilKickMax"]*esc; d=[]; lejos=0
-    for _ in range(vueltas):
-        x=y=q=0.0
-        for i in range(n):
-            if i: d.append(math.hypot(x,y))
-            f=random.uniform(lo,hi)*(1+(tope-1)*q); a=math.radians(random.randrange(8)*45+random.uniform(-8.6,8.6))
-            x+=f*math.sin(a); y+=f*math.cos(a); lejos=max(lejos,math.hypot(x,y)); x*=queda; y*=queda
-            q=max(0,min(1,q+cal)-c[6]*ciclo)
-    return ciclo,sube,vuelve,queda,hi,hi*tope,sorted(d)[len(d)//2],lejos
+        if v.get(b,0)>1.5 and v.get(t,0)>0: c=min(c,v[t])
+    return max(c,.04)
 if __name__=="__main__":
-    random.seed(5); filas=[]; malas=[]
+    random.seed(5); filas=[]; raras=[]; clases=modelo.tabla()
+    med=lambda v:sum(math.hypot(*p) for p in v)/len(v)
     for n in rec:
         f=rec[n][2].replace("\\","/")
         if not re.fullmatch(r"Base_\w+",n) or re.search("Stats|Data|NPC|Ammo",n) or "/ranged/" not in f and "/ep1/" not in f: continue
         v=valores(n); t=campo(n,r'itemType = "ItemType\.(\w+)"')
-        if t in CAT and v.get("RecoilKickMax") and v.get("CycleTime"):
-            m,h=rafaga(v,CAT[t],True),rafaga(v,CAT[t],False)
-            filas.append((t[4:],n[5:],v["RecoilKickMax"],m,h))
-            if not .1<m[4]<6.5 or m[6]>2 or m[3]>.6: malas.append(n[5:])
-    print("tipo            arma            juego | fria  caliente (mira/cadera) | desvio en rafaga (mira/cadera) | ciclo sube vuelve queda | mas lejos")
-    for t,n,k,m,h in sorted(filas,key=lambda x:(x[0],x[2])):
-        print(f"{t:15} {n:14} {k:6.2f} | {m[4]:4.2f} {m[5]:5.2f} {h[5]:5.2f} | {m[6]:4.2f} {h[6]:4.2f} | {m[0]:.3f} {m[1]:.3f} {m[2]:.2f} {m[3]:.2f} | {m[7]:.1f} {h[7]:.1f}")
-    print(len(filas),"armas. Revisar:",", ".join(malas) or "ninguna")
+        if t in clases and v.get("RecoilKickMax") and v.get("CycleTime"):
+            c,k,ci=clases[t],v["RecoilKickMax"],ciclo(v)
+            r={m:[modelo.mod(c,k,ci,m,12) for _ in range(150)] for m in (True,False)}
+            d=[med([a[0] for a,_ in r[True]])]+[med([a[-1] for a,_ in r[m]]) for m in (True,False)]+[med([b[-1] for _,b in r[m]]) for m in (True,False)]
+            filas.append((c.nombre,n[5:],k,k/c.referencia,ci,*d))
+            if not .12<d[0]<1.8 or d[2]>4: raras.append(n[5:])
+    assert len(filas)>=50,len(filas)
+    print("clase              arma            juego  /típica | llega la mira: 1a bala, última mira/cadera | por volver mira/cadera | ciclo")
+    for t,n,k,x,ci,a,b,c,d,e in sorted(filas,key=lambda x:(x[0],x[2])):
+        print(f"{t:18} {n:14} {k:6.2f} {x:8.2f} | {a:22.2f} {b:9.2f} / {c:.2f}   | {d:12.2f} / {e:.2f}    | {ci:.3f}")
+    print(len(filas),"armas. Revisar:",", ".join(raras) or "ninguna")

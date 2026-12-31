@@ -1,6 +1,6 @@
 """Simula quién tiene los modificadores del mod cuando el juego manda soltar el arma.
 
-Copia en Python de direcciones.reds, calor.reds (Revisar) y patada.reds, no el script real. Los sucesos
+Copia en Python de ganchos.reds, calor.reds (Revisar) y patada.reds, no el script real. Los sucesos
 salen de los scripts del juego (player.script): OnItemUnequipped avisa también por la mano izquierda, y
 el aviso de stamina puede llegar con otra arma o con ninguna.
 Bien = la primera bala sale con el mod, y ninguna arma guardada se queda con algo puesto.

@@ -1,7 +1,7 @@
 // Black Recoil - Night City. Copyright (C) 2026 AXC000001
 // SPDX-License-Identifier: GPL-3.0-only
 
-// Black Recoil Night City - el menú en español. Los textos del menú están en inglés en ajustes.reds y aquí
+// Black Recoil Night City - MENÚ: los textos en español. Los textos del menú están en inglés en opciones.reds y aquí
 // cada uno sirve de clave para su traducción: sin Codeware, o en otro idioma, se ve el inglés.
 module BlackRecoilNC.Idioma
 

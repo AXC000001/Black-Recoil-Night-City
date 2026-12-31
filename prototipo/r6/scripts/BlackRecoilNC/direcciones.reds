@@ -1,85 +1,95 @@
 // Black Recoil - Night City. Copyright (C) 2026 AXC000001
 // SPDX-License-Identifier: GPL-3.0-only
 
-// Black Recoil Night City - prototipo A1: ocho direcciones.
+// Black Recoil Night City - CULATAZO: el golpe de cada bala, con la curva de RoN Black Recoil.
 //
-// Tras cada bala sortea hacia dónde irá la siguiente (cruz o diagonal, con un poco de ruido) y
-// lo deja escrito en los stats nativos del arma. El culatazo y la vuelta los mueve el juego:
-// aquí no hay nada por cuadro ni se toca la cámara (eso va en camara.reds).
+// En RoN cada bala lleva la mira a un punto nuevo alrededor de donde apuntas: ocho direcciones, con un poco
+// de ruido, a una distancia que crece con el calor. Aquí el culatazo lo mueve el juego, que SUMA cada patada
+// a lo que la mira aún no ha vuelto (medido). Por eso se le pide solo la diferencia: del punto donde estará
+// la mira al punto nuevo. Sin eso, en ráfaga la mira se iba de paseo en vez de brincar alrededor del centro.
+//
+// Las distancias van en veces la patada propia del arma. Ver pruebas/curva.py.
 module BlackRecoilNC
 
-public abstract class Direcciones {
+public class Golpe {
+  public let fuerza: Float;          // lo que hay que pedirle al juego: por cuánto multiplicar la patada
+  public let grados: Float;          // y hacia dónde. 0 es arriba y los positivos van a la IZQUIERDA
 
-  // Grados a cada lado de la dirección elegida (en RoN, 0.15 radianes)
-  public static func Ruido() -> Float = 8.6
+  private let dadoArriba: Float;     // la siguiente bala: dirección por suerte
+  private let dadoIzquierda: Float;
+  public let picoArriba: Float;      // hasta dónde llegó la mira con la última
+  public let picoIzquierda: Float;
+  private let tiro: Float;           // cuándo salió
+  private let ciclo: Float;
+  private let subida: Float;
+  private let vuelta: Float = 1.0;
+  public let contado: Float;         // la parte de ese pico que se descontó en la siguiente
 
-  // Deja puestas la dirección, la fuerza y las balas rectas para la siguiente bala
-  public static func Preparar(arma: ref<WeaponObject>, jugador: ref<PlayerPuppet>, disparo: Bool) -> Void {
-    if !IsDefined(arma) || !IsDefined(jugador) {
-      return;
-    };
-    let game: GameInstance = arma.GetGame();
-    let ajustes: ref<Ajustes> = Ajustes.Dame(game);
-    if !IsDefined(ajustes) {
-      return;
-    };
-    ajustes.calor.Lista(arma);
-    if ajustes.mano.Tomar(arma) {
-      ajustes.perfil = Perfil.De(arma, ajustes.mano);
-    };
-    let perfil: ref<Perfil> = ajustes.perfil;
-    if !IsDefined(perfil) {
-      return;
-    };
-    // -135, -90 ... 180. En el juego arriba es 0 y los positivos van a la IZQUIERDA
-    let grados: Float = Cast<Float>(RandRange(0, 8) - 3) * 45.0
-      + RandRangeF(-Direcciones.Ruido(), Direcciones.Ruido());
-    ajustes.mano.Llevar(gamedataStatType.RecoilDir, grados, 0.5);
-    // 0 = vuelve casi del todo antes de la siguiente bala, 100 = le falta más. Con las balas
-    // rectas, lo que falta por volver es lo único que abre los tiros en ráfaga.
-    perfil.Base(ajustes.mano, 0.5 + ajustes.valores.desvio * 0.01);
-    Dispersion.Aplicar(ajustes.mano, ajustes.Rectas());
-    ajustes.calor.jugador = jugador;
-    ajustes.calor.Actualizar(disparo);
+  // Arma nueva: la mira está en su sitio
+  public func Vaciar() -> Void {
+    this.picoArriba = 0.0;
+    this.picoIzquierda = 0.0;
+    this.contado = 0.0;
+    this.tiro = -99.0;
+    this.Sortear();
   }
-}
 
-// Arma lista: deja sorteada la primera bala
-@wrapMethod(ReadyEvents)
-protected func OnEnter(stateContext: ref<StateContext>, scriptInterface: ref<StateGameScriptInterface>) -> Void {
-  wrappedMethod(stateContext, scriptInterface);
-  Direcciones.Preparar(scriptInterface.owner as WeaponObject, scriptInterface.executionOwner as PlayerPuppet, false);
-}
+  // Ocho direcciones con 8.6 grados de ruido, y entre el 40% y el 100% de la distancia
+  private func Sortear() -> Void {
+    let angulo: Float = Deg2Rad(Cast<Float>(RandRange(0, 8)) * 45.0 + RandRangeF(-8.6, 8.6));
+    let suerte: Float = RandRangeF(0.4, 1.0);
+    this.dadoArriba = CosF(angulo) * suerte;
+    this.dadoIzquierda = SinF(angulo) * suerte;
+  }
 
-// Bala disparada: sacude la cámara y sortea la siguiente
-@wrapMethod(CycleRoundEvents)
-protected func OnEnter(stateContext: ref<StateContext>, scriptInterface: ref<StateGameScriptInterface>) -> Void {
-  wrappedMethod(stateContext, scriptInterface);
-  Sacudida.Disparo(scriptInterface.executionOwner as PlayerPuppet, scriptInterface.owner as WeaponObject);
-  Direcciones.Preparar(scriptInterface.owner as WeaponObject, scriptInterface.executionOwner as PlayerPuppet, true);
-}
+  // Salió la bala preparada
+  public func Disparo(perfil: ref<Perfil>, desvio: Float, ahora: Float) -> Void {
+    let queda: Float = this.Queda(ahora);
+    let angulo: Float = Deg2Rad(this.grados);
+    this.picoArriba = this.picoArriba * queda + CosF(angulo) * this.fuerza;
+    this.picoIzquierda = this.picoIzquierda * queda + SinF(angulo) * this.fuerza;
+    this.tiro = ahora;
+    this.ciclo = perfil.ciclo;
+    this.subida = perfil.subida;
+    this.vuelta = perfil.Vuelta(desvio);
+    this.Sortear();
+  }
 
-// La stamina multiplica también la DIRECCIÓN del recoil (cansado, 90 grados pasarían a 180).
-// Se saca solo la dirección de ese grupo; la fuerza sigue empeorando con el cansancio.
-@wrapMethod(PlayerWeaponHandlingModifiers)
-public func OnAttach() -> Void {
-  wrappedMethod();
-  let i: Int32 = ArraySize(this.recoilGroup) - 1;
-  while i >= 0 {
-    if Equals(this.recoilGroup[i].statType, gamedataStatType.RecoilDir) {
-      ArrayErase(this.recoilGroup, i);
+  // Deja en fuerza y grados lo que lleva la mira al punto sorteado, a esta distancia del centro
+  public func Preparar(distancia: Float, ahora: Float) -> Void {
+    this.contado = this.Queda(this.Proxima(ahora));
+    let arriba: Float = this.dadoArriba * distancia - this.picoArriba * this.contado;
+    let izquierda: Float = this.dadoIzquierda * distancia - this.picoIzquierda * this.contado;
+    this.fuerza = MaxF(SqrtF(arriba * arriba + izquierda * izquierda), 0.01);
+    this.grados = Rad2Deg(AtanF(izquierda, arriba));
+  }
+
+  // Lo antes que puede salir la siguiente bala
+  public func Proxima(ahora: Float) -> Float {
+    return MaxF(ahora, this.tiro + this.ciclo);
+  }
+
+  // Si no se siguió tirando, la mira ya volvió más de lo que se descontó
+  public func Vencido(ahora: Float) -> Bool {
+    if this.contado <= 0.0 {
+      return false;
     };
-    i -= 1;
-  };
-}
+    let queda: Float = this.Queda(this.Proxima(ahora));
+    return queda <= 0.0 || this.contado - queda > 0.12;
+  }
 
-@wrapMethod(PlayerWeaponHandlingModifiers)
-public func RemoveHandlingModifiersFromWeapon(equippedRightHandWeapon: wref<WeaponObject>) -> Void {
-  wrappedMethod(equippedRightHandWeapon);
-  this.BrncSoltar();
-  // Se suelta aunque sea por otra arma: si la nuestra sigue en la mano, Calor.Revisar la retoma
-  let ajustes: ref<Ajustes> = Ajustes.Dame(this.m_player.GetGame());
-  if IsDefined(ajustes) {
-    ajustes.Soltar(IsDefined(equippedRightHandWeapon) && Equals(equippedRightHandWeapon.GetEntityID(), ajustes.mano.Entidad()) ? 1 : 2);
-  };
+  // A qué distancia del centro quedó la mira con la última bala, en veces la patada del arma
+  public func Lejos() -> Float {
+    return SqrtF(this.picoArriba * this.picoArriba + this.picoIzquierda * this.picoIzquierda);
+  }
+
+  // Qué parte del último pico falta por volver. La curva está sacada de las grabaciones: casi recta al
+  // principio y suave al llegar. Con cada bala la vuelta empieza otra vez desde donde esté la mira.
+  private func Queda(cuando: Float) -> Float {
+    let x: Float = (cuando - this.tiro - this.subida) / this.vuelta;
+    if x <= 0.0 {
+      return 1.0;
+    };
+    return x >= 0.95 ? 0.0 : (1.0 - x) * (1.0 - 1.1 * x * x);
+  }
 }

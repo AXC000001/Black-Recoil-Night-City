@@ -22,9 +22,11 @@ end
 local nada = function() return {} end
 local opciones = { ladeo = 3.5, empuje = 1.7, balasRectas = true, fuerza = 100, desvio = 50, reticula = 100, crece = 100, cansancio = 60, nombre = "Edgerunner", Cargar = function() end }
 local preset = 1
-local script = { retomadas = 0, motivo = 0, reescritoEstado = 4, posturaAhora = 1.3,
-    perfil = { nombre = "Fusil", ciclo = 0.133, subida = 0.05, vuelta = 0.14 }, reescritoAviso = 0, opciones = opciones, valores = opciones,
-    ProbarPreset = function(_, n) preset = n end, ProbarBarras = function() end, ladeoAhora = 3, empujeAhora = 1, fuerzaAhora = 1.5, calorAhora = 0.5 }
+local medido = { retomadas = 0, motivo = 0, reescritoEstado = 4, reescritoAviso = 0, posturaAhora = 1.3, ladeoAhora = 3,
+    empujeAhora = 1, fuerzaAhora = 1.5, calorAhora = 0.5, balas = 0, metaArriba = 0, metaIzquierda = 0, resto = 0 }
+local script = { dev = medido,
+    perfil = { nombre = "Fusil", ciclo = 0.133, subida = 0.05, vuelta = 0.14 }, opciones = opciones, valores = opciones,
+    ProbarPreset = function(_, n) preset = n end, ProbarBarras = function() end }
 local mover
 gamedataStatType = setmetatable({}, { __index = function(_, k) return k end })
 gamedataStatPoolType = { Stamina = "Stamina" }
@@ -115,9 +117,14 @@ assert(opciones.ladeo == 6 and opciones.empuje == 1.7 and opciones.balasRectas =
 assert(preset == 3, "mover una barra no pasa a Tu build")
 
 -- Cada arma retomada se anota una vez, con su motivo
-script.retomadas, script.motivo = 1, 2; cuadro(); cuadro()
+medido.retomadas, medido.motivo = 1, 2; cuadro(); cuadro()
 local _, veces = archivos["retomar.csv"].s:gsub("Items.Preset_Ajax_Default,1,2", "")
 assert(veces == 1, "retomar.csv mal: " .. veces)
+
+-- Cada golpe se anota una vez, con su meta
+medido.balas, medido.metaArriba, medido.metaIzquierda, medido.resto = 1, 0.7, -0.2, 0.6; cuadro(); cuadro()
+_, veces = archivos["golpe.csv"].s:gsub(",1,0.7000,%-0.2000,0.6000\n", "")
+assert(veces == 1, "golpe.csv mal: " .. veces)
 
 local _, lineas = archivos["dispersion.csv"].s:gsub("\n", "")
 assert(lineas == 41, "dispersion.csv: " .. lineas .. " lineas")

@@ -1,10 +1,10 @@
 // Black Recoil - Night City. Copyright (C) 2026 AXC000001
 // SPDX-License-Identifier: GPL-3.0-only
 
-// Black Recoil Night City - los tres presets y el del jugador ("Tu build").
+// Black Recoil Night City - MENÚ: los tres presets y el del jugador ("Tu build").
 //
 // El mod siempre lee de Valores, que se llena con las barras del preset elegido. Cada preset tiene las
-// suyas en el menú; sus números de fábrica son los valores iniciales de Opciones (ajustes.reds).
+// suyas en el menú; sus números de fábrica son los valores iniciales de Opciones (opciones.reds).
 module BlackRecoilNC
 
 enum PresetRecoil {

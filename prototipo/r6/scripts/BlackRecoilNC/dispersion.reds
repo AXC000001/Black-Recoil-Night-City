@@ -1,7 +1,7 @@
 // Black Recoil - Night City. Copyright (C) 2026 AXC000001
 // SPDX-License-Identifier: GPL-3.0-only
 
-// Black Recoil Night City - balas rectas: anula la dispersión del arma, así solo el culatazo desvía
+// Black Recoil Night City - CULATAZO: balas rectas: anula la dispersión del arma, así solo el culatazo desvía
 // los tiros. Multiplica por cero, de modo que tampoco cuentan la de moverse ni la del cansancio.
 // Las escopetas y las inteligentes se quedan con la suya (ver Perfil.rectas).
 module BlackRecoilNC

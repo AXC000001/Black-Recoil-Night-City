@@ -1,7 +1,7 @@
 // Black Recoil - Night City. Copyright (C) 2026 AXC000001
 // SPDX-License-Identifier: GPL-3.0-only
 
-// Black Recoil Night City - los modificadores que el mod tiene puestos en el arma en la mano.
+// Black Recoil Night City - CULATAZO: los modificadores que el mod tiene puestos en el arma en la mano.
 //
 // Viven con el jugador (Ajustes), no con el arma: al guardarla, el juego destruye su objeto pero el
 // arma conserva los valores, y unos modificadores nuevos se sumarían a los de antes. Con un solo
