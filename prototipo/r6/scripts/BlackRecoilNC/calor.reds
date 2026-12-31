@@ -56,7 +56,7 @@ public class Calor extends DelayCallback {
   }
 
   // Deja puesta la siguiente bala. Lo que no cambia de una a otra se repasa con arma nueva, al mover el menú,
-  // si cambia la cadencia y una vez por segundo, por si un perk o un accesorio lo movió
+  // si cambia la cadencia o el modo de disparo y una vez por segundo, por si un perk o un accesorio lo movió
   public func Actualizar(nueva: Bool) -> Void {
     let perfil: ref<Perfil> = this.ajustes.perfil;
     let mano: ref<EnMano> = this.ajustes.mano;

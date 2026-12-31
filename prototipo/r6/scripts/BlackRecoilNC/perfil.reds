@@ -1,11 +1,11 @@
 // Black Recoil - Night City. Copyright (C) 2026 AXC000001
 // SPDX-License-Identifier: GPL-3.0-only
 
-// Black Recoil Night City - CULATAZO: la tabla de cada tipo de arma.
+// Black Recoil Night City - CULATAZO: la tabla de cada clase de arma. Lo propio de cada una está en armas.reds.
 //
 // Son los números de RoN Black Recoil (config.lua, nivel 1), en grados. Edgerunner al 100% es ese nivel. La
 // patada sigue saliendo de la del juego, con su cansancio, perks y accesorios: un arma que en el juego patea
-// 'referencia' se comporta justo como en RoN, y las demás en proporción, sin pasar de 0.6 a 1.6 veces.
+// 'referencia' se comporta justo como en RoN, y las demás en proporción, sin pasar de 0.5 a 1.6 veces.
 //
 // Lo que no está en RoN: el PESO del tiro suelto. Las semiautomáticas y las de poca cadencia no tienen ráfaga que
 // las haga crecer, así que cada tiro pega más mientras más lenta es el arma ('suelto'), y la cámara lo acompaña
@@ -25,7 +25,10 @@ public class Perfil {
   private let empujeTipo: Float = 1.0;
   public let ladeo: Float = 1.0;        // con la potencia y la cadencia de esta arma
   public let empuje: Float = 1.0;
-  private let potencia: Float = 1.0;    // respecto al arma típica de su clase, de 0.8 a 1.25
+  private let potencia: Float = 1.0;    // respecto al arma típica de su clase, de 0.7 a 1.4
+  private let trepa: Float = 1.0;       // cuánto crece al tirar seguido, respecto a su clase
+  private let serie: Float;             // la patada del arma de serie, si está en armas.reds
+  private let arma: wref<WeaponObject>;
   private let suelto: Float;            // cuánto más pega un tiro suelto, en veces 'minimo'
   private let lento: Float;             // 0 en las automáticas, 1 con medio segundo entre tiros, 1.75 como mucho
   public let golpe: Float = 0.2;        // lo que dura la sacudida de cámara, en segundos
@@ -33,7 +36,6 @@ public class Perfil {
   public let rectas: Bool;              // si se le puede quitar la dispersión
   public let pareja: Float = 1.0;       // cuánto le falta a la patada mínima para igualar a la máxima
   private let gatillo: gamedataTriggerMode;
-  private let cadencia: Float;          // el CycleTime del juego con el que se calcularon los tiempos
   public let ciclo: Float;              // segundos entre balas
   public let subida: Float;             // lo que tarda la patada en llegar arriba
   public let vuelta: Float = 0.3;       // lo que tarda en volver, con el desvío a la mitad
@@ -74,18 +76,24 @@ public class Perfil {
       default:
         return null;
     };
-    p.gatillo = arma.GetWeaponRecord().PrimaryTriggerMode().Type();
+    p.arma = arma;
+    Armas.Afinar(arma, p);
     // Varios perdigones: la dispersión es su abanico. Inteligentes: es como salen sus balas guiadas
     p.rectas = mano.Stat(gamedataStatType.ProjectilesPerShot) < 1.5
       && NotEquals(RPGManager.GetWeaponEvolution(arma.GetItemID()), gamedataWeaponEvolution.Smart);
+    // La Warden no patea nada en el juego, y aquí solo se multiplica: se le suma la de armas.reds
+    if p.serie > 0.0 && mano.Stat(gamedataStatType.RecoilKickMax) <= 0.0 {
+      mano.Poner(gamedataStatType.RecoilKickMin, gameStatModifierType.Additive, p.serie);
+      mano.Poner(gamedataStatType.RecoilKickMax, gameStatModifierType.Additive, p.serie);
+    };
     let menor: Float = mano.Stat(gamedataStatType.RecoilKickMin);
     if menor > 0.0 {
       let mayor: Float = mano.Stat(gamedataStatType.RecoilKickMax);
       p.pareja = ClampF(mayor / menor, 1.0, 5.0);
       mayor = mayor / (cansancio > 0.0 ? cansancio : 1.0);
       let potencia: Float = mayor / p.referencia;
-      p.referencia = mayor / ClampF(potencia, 0.6, 1.6);
-      p.potencia = ClampF(potencia, 0.8, 1.25);
+      p.referencia = mayor / ClampF(potencia, 0.5, 1.6);
+      p.potencia = ClampF(potencia, 0.7, 1.4);
     };
     p.Cadencia(mano);
     return p;
@@ -97,6 +105,14 @@ public class Perfil {
     this.minimo = minimo;
     this.apuntar = apuntar;
     this.cadera = cadera;
+  }
+
+  // Lo llama armas.reds
+  public func Propia(patada: Float, calibre: Float, vuelve: Float, trepa: Float) -> Void {
+    this.serie = patada;
+    this.referencia = patada / calibre;
+    this.vuelta *= vuelve;
+    this.trepa = trepa;
   }
 
   private func Calienta(mira: Float, cadera: Float, enfria: Float) -> Void {
@@ -114,15 +130,27 @@ public class Perfil {
     this.suelto = suelto;
   }
 
-  // Recalcula los tiempos si el juego cambió la cadencia, y dice si lo hizo: la Hercules tira más lento apuntando,
-  // y algunos perks aceleran el arma un rato
+  // Recalcula los tiempos si el juego cambió la cadencia o el modo de disparo, y dice si lo hizo: la Hercules tira más
+  // lento apuntando, la Osprey pasa de tiro suelto a ráfaga, y algunos perks aceleran el arma un rato
   public func Cadencia(mano: ref<EnMano>) -> Bool {
-    let ahora: Float = mano.Stat(gamedataStatType.CycleTime);
-    if this.ciclo > 0.0 && AbsF(ahora - this.cadencia) < 0.001 {
+    let modo: gamedataTriggerMode = this.gatillo;
+    let otro: Bool = false;
+    if IsDefined(this.arma) {
+      let puesto: wref<TriggerMode_Record> = this.arma.GetCurrentTriggerMode();
+      let primero: gamedataTriggerMode = this.arma.GetWeaponRecord().PrimaryTriggerMode().Type();
+      modo = IsDefined(puesto) ? puesto.Type() : primero;
+      otro = this.arma.HasSecondaryTriggerMode() && NotEquals(modo, primero);
+    };
+    // Igual que el juego: cada modo tiene su propia ráfaga
+    let ahora: Float = MaxF(0.04, otro
+      ? Perfil.Rafaga(mano, gamedataStatType.NumShotsInBurstSecondary, gamedataStatType.CycleTime_BurstSecondary)
+      : Perfil.Rafaga(mano, gamedataStatType.NumShotsInBurst, gamedataStatType.CycleTime_Burst));
+    if this.ciclo > 0.0 && AbsF(ahora - this.ciclo) < 0.001 && Equals(modo, this.gatillo) {
       return false;
     };
-    this.cadencia = ahora;
-    this.Tiempos(mano);
+    this.ciclo = ahora;
+    this.gatillo = modo;
+    this.Tiempos();
     this.Pesar();
     return true;
   }
@@ -139,13 +167,9 @@ public class Perfil {
     };
   }
 
-  // La mira sube en 0.05 s y vuelve en 0.3 en todas las armas, como en RoN. En las muy rápidas tiene que
+  // La mira sube en 0.05 s y vuelve en 0.3, como en RoN; armas.reds alarga o acorta la vuelta según el peso. En las muy rápidas tiene que
   // haber subido antes de la siguiente bala.
-  private func Tiempos(mano: ref<EnMano>) -> Void {
-    this.ciclo = this.cadencia;
-    this.Rafaga(mano, gamedataStatType.NumShotsInBurst, gamedataStatType.CycleTime_Burst);
-    this.Rafaga(mano, gamedataStatType.NumShotsInBurstSecondary, gamedataStatType.CycleTime_BurstSecondary);
-    this.ciclo = MaxF(this.ciclo, 0.04);
+  private func Tiempos() -> Void {
     this.subida = MinF(0.05, this.ciclo * 0.6);
     // En automático, la cámara llega al centro justo cuando sale la siguiente bala
     this.golpe = ClampF(this.ciclo, 0.06, 0.2);
@@ -157,11 +181,11 @@ public class Perfil {
     this.lento = MinF(SqrtF(MaxF(ritmo - 0.14, 0.0) / 0.36), 1.75);
   }
 
-  private func Rafaga(mano: ref<EnMano>, balas: gamedataStatType, ciclo: gamedataStatType) -> Void {
+  // Segundos entre balas; en ráfaga, los de dentro de la ráfaga
+  private static func Rafaga(mano: ref<EnMano>, balas: gamedataStatType, ciclo: gamedataStatType) -> Float {
+    let entre: Float = mano.Stat(gamedataStatType.CycleTime);
     let t: Float = mano.Stat(ciclo);
-    if mano.Stat(balas) > 1.5 && t > 0.0 {
-      this.ciclo = MinF(this.ciclo, t);
-    };
+    return mano.Stat(balas) > 1.5 && t > 0.0 ? MinF(entre, t) : entre;
   }
 
   // Las armas muy rápidas calientan menos por bala, como en RoN
@@ -173,7 +197,7 @@ public class Perfil {
   // solo alcanza el 62.5% del radio antes de empezar a volver.
   public func Distancia(apuntando: Bool, calor: Float) -> Float {
     let tope: Float = apuntando ? this.apuntar : this.cadera;
-    return 0.625 * (this.minimo * (1.0 + this.suelto * this.lento) + (tope - this.minimo) * calor) / this.referencia;
+    return 0.625 * (this.minimo * (1.0 + this.suelto * this.lento) + (tope - this.minimo) * calor * this.trepa) / this.referencia;
   }
 
   // Lo menos que puede tocar por suerte. En RoN, el 40% de la distancia; un tiro suelto así de flojo se

@@ -4,7 +4,7 @@ El mod: copia en Python de Golpe (direcciones.reds), Perfil.Distancia y Calor.Ac
 la otra. El juego: cada patada se suma a lo que la mira no ha vuelto y la vuelta empieza otra vez desde ahí, con la
 forma medida en las grabaciones de los días 21 y 22 de diciembre de 2026.
 RoN: copia de su main.lua. Cada bala cambia el punto al que un resorte lleva la cámara."""
-import math, os, random, re
+import copy, math, os, random, re
 SCRIPTS = os.path.join(os.path.dirname(os.path.abspath(__file__)), r"..\prototipo\r6\scripts\BlackRecoilNC")
 def lee(f): return open(os.path.join(SCRIPTS, f), encoding="utf-8").read()
 
@@ -19,11 +19,15 @@ class Clase:
         s.nombre = nombre
         s.referencia, s.minimo, s.apuntar, s.cadera = curva
         s.calor_mira, s.calor, s.enfria = calor
-        s.ladeo, s.empuje = camara; s.suelto, = suelto
+        s.ladeo, s.empuje = camara; s.suelto, = suelto; s.vuelve = s.trepa = 1
+    def con(s, fila):
+        """Con lo propio de un arma: su fila de armas.reds"""
+        c = copy.copy(s); patada, calibre, c.vuelve, c.trepa = fila; c.referencia = patada / calibre
+        return c
     def tope(s, mira): return s.apuntar if mira else s.cadera
     def camara(s, patada, ciclo, semi):
         """(ladeo, empuje, duración, pico) de la sacudida: copia de Perfil.Pesar"""
-        l = lento(ciclo, semi); p = min(1.25, max(.8, patada / s.referencia))
+        l = lento(ciclo, semi); p = min(1.4, max(.7, patada / s.referencia))
         dura = .2 + .15 * min(l / 1.4, 1) if l > .5 else min(.2, max(.06, ciclo))
         return min(s.ladeo * p * (1 + .2 * l), 2.7), min(s.empuje * p * (1 + .5 * l), 3), dura, .07 / dura if l > .5 else .5
     def por_bala(s, mira, ciclo): return (s.calor_mira if mira else s.calor) * min(1, max(.6, ciclo / .085))
@@ -42,6 +46,14 @@ def tabla():
     assert len({c.nombre for c in r.values()}) == 8, "no entiendo la tabla de perfil.reds"
     return r
 
+def armas():
+    """{sonido del arma: (patada, calibre, vuelve, trepa)}, de armas.reds"""
+    r = {}
+    for casos, fila in re.findall(r'((?:\s*case n"\w+":)+)\s*p\.Propia\(([\d., ]+)\); break;', lee("armas.reds")):
+        for a in re.findall(r'"wea_set_(\w+)"', casos):
+            assert a not in r, a; r[a] = tuple(float(x) for x in fila.split(","))
+    return r
+
 def queda(x):
     """Qué parte del pico falta por volver, con x = parte de la vuelta que ya pasó"""
     return 1 if x <= 0 else 0 if x >= .95 else (1 - x) * (1 - 1.1 * x * x)
@@ -56,12 +68,12 @@ def mod(c, patada, ciclo, mira, n, fuerza=100, crece=100, desvio=50, cansa=None,
     """(picos, dónde está la mira al salir cada bala) en grados. patada: la del juego sin cansancio.
     cansa(i): por cuánto la multiplica la stamina. error: en cuánto se equivoca queda() respecto al juego.
     lento: ver lento(); en 0 es la curva de RoN sin el peso del tiro suelto."""
-    ref = patada / min(1.6, max(.6, patada / c.referencia))
-    vuelta *= .5 + desvio / 100
+    ref = patada / min(1.6, max(.5, patada / c.referencia))
+    vuelta *= c.vuelve * (.5 + desvio / 100)
     q = x = y = px = py = 0; picos, antes = [], []
     for i in range(n):
         resto = queda((ciclo - subida(ciclo)) / vuelta) if i else 0            # lo que el mod descuenta
-        d = .625 * (c.minimo * (1 + c.suelto * lento) + (c.tope(mira) - c.minimo) * q * crece / 100) / ref * fuerza / 100
+        d = .625 * (c.minimo * (1 + c.suelto * lento) + (c.tope(mira) - c.minimo) * q * c.trepa * crece / 100) / ref * fuerza / 100
         dx, dy = sortear(.4 + .3 * min(lento, 1)); gx, gy = dx * d - px * resto, dy * d - py * resto
         px, py = px * resto + gx, py * resto + gy
         t = ciclo + random.uniform(0, 2 * tarda)                                # lo que hace el juego

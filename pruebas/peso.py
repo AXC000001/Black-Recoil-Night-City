@@ -4,7 +4,7 @@ Burya, Nekomata y Grad salen de la TweakDB). Apuntando, Edgerunner."""
 import math, random
 import modelo as m
 random.seed(4)
-T = {c.nombre: c for c in m.tabla().values()}
+T = {c.nombre: c for c in m.tabla().values()}; P = m.armas()
 #         clase                patada ciclo tiro a tiro
 ARMAS = {"Guillotine": ("Subfusil", .62, .075, False), "Copperhead": ("Fusil", .86, .09, False), "Ajax": ("Fusil", .9, .133, False),
          "Unity": ("Pistola", 2.09, .3, True), "Omaha": ("Pistola", 2.43, .178, True), "Overture": ("Revolver", 3.5, .4, True),
@@ -13,7 +13,7 @@ ARMAS = {"Guillotine": ("Subfusil", .62, .075, False), "Copperhead": ("Fusil", .
 primera = {}; cam = {}
 print("arma        | 1a bala: RoN   ahora  peor suerte | cámara: ladeo  empuje  dura  llega arriba")
 for n, (c, k, ci, semi) in ARMAS.items():
-    c, l = T[c], m.lento(ci, semi)
+    c, l = T[c].con(P[n.lower().replace("-", "")]), m.lento(ci, semi)
     v = lambda l: [math.hypot(*m.mod(c, k, ci, True, 1, lento=l)[0][0]) for _ in range(1500)]
     a, b = v(0), v(l); primera[n] = sum(b) / len(b); cam[n] = c.camara(k, ci, semi)
     print(f"{n:11} | {sum(a) / len(a):12.2f} {primera[n]:7.2f} {min(b):12.2f} | {cam[n][0] * 3.5:13.1f} {cam[n][1] * 1.7:7.1f} {cam[n][2]:5.2f} {cam[n][2] * cam[n][3]:8.3f}")

@@ -6,7 +6,8 @@
 //   Entradas   ganchos.reds      todo lo que el mod engancha del juego
 //   Menú       opciones.reds     las opciones        presets.reds     el preset en uso
 //              idioma.reds       textos en español
-//   Culatazo   perfil.reds       tabla por arma      direcciones.reds el golpe de cada bala (curva de RoN)
+//   Culatazo   perfil.reds       tabla por clase     direcciones.reds el golpe de cada bala (curva de RoN)
+//              armas.reds        lo propio de cada arma: calibre y manejo
 //              calor.reds        calor y postura     patada.reds      escribe la fuerza en el arma
 //              enmano.reds       lo puesto en el arma   dispersion.reds  balas rectas
 //   Visual     camara.reds       ladeo y empuje      reticula.reds    apertura de la retícula
