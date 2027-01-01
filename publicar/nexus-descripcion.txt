@@ -16,7 +16,7 @@ There is no constant climb to fight and no pattern to memorize. Short bursts sta
 [size=5][b][color=#fcee0a]Features[/color][/b][/size]
 
 [list]
-[*][b]Values for each weapon type[/b]: Pistols, revolvers, SMGs, rifles, light machine guns, precision rifles, snipers and shotguns each behave differently, based on every weapon's original recoil.
+[*][b]Every gun is different[/b]: Each weapon type has its own curve, and more than 50 guns have their own calibre and handling on top of it. Slow, heavy guns hit hard with every shot. Automatics start gently and open up as you hold the trigger.
 [*][b]Aiming matters[/b]: Recoil grows more when you fire from the hip than when you aim.
 [*][b]Stance matters[/b]: 20% less kick while crouching and up to 30% more while moving.
 [*][b]Your character still counts[/b]: Recoil perks, attachments and stamina still count. You choose how much fatigue matters.
@@ -24,6 +24,21 @@ There is no constant climb to fight and no pattern to memorize. Short bursts sta
 [*][b]Camera effects[/b]: A short tilt and zoom with each shot. You can adjust either one or turn it off.
 [*][b]Reactive crosshair[/b]: The crosshair opens with each kick. You can adjust it or keep it still.
 [/list]
+
+[size=5][b][color=#fcee0a]Optional: Chrome[/color][/b][/size]
+
+A separate file in the [b]Files[/b] tab that lets V's cyberware help with the recoil. It needs the main mod, version 0.2.0 or newer, and adds one switch to the same settings page.
+
+[list]
+[*][b]Gorilla Arms[/b]: Up to 25% less kick
+[*][b]Mantis Blades, Projectile Launch System[/b]: Up to 15% less kick
+[*][b]Monowire[/b]: Up to 10% less kick
+[*][b]Titanium Bones[/b]: Sustained fire opens up to 10% less
+[*][b]Bionic Joints[/b]: Your sights return 10% sooner
+[*][b]Leg cyberware[/b]: Moving adds 10% to 20% kick instead of 30%. Lynx Paws help the most.
+[/list]
+
+Heavy weapons get the full help from arms and bones, and light ones get less, so small guns still kick. If a netrunner shuts down your cyberware, the help stops until it comes back.
 
 [size=5][b][color=#fcee0a]Presets[/color][/b][/size]
 
@@ -53,19 +68,20 @@ Every preset has six sliders: kick strength, growth on sustained fire, fatigue e
 [b]Steps[/b]
 
 [list=1]
-[*]Download the mod from the [b]Files[/b] tab. One file includes both languages.
+[*]Download the mod from the [b]Files[/b] tab. Every file includes both languages.
 [*]Install it with your mod manager, or copy the [font=Courier New]r6[/font] folder into the game folder.
+[*]If you want the Chrome add-on, install it the same way. Keep the main mod installed.
 [*]Open the mod settings in the game and choose a preset.
 [/list]
 
-[b]To uninstall,[/b] remove it with your mod manager, or delete the [font=Courier New]r6/scripts/BlackRecoilNC[/font] folder.
+[b]To uninstall,[/b] remove it with your mod manager, or delete the [font=Courier New]r6/scripts/BlackRecoilNC[/font] folder and, if you have the add-on, [font=Courier New]r6/scripts/BlackRecoilNC_Cromo[/font].
 
 [size=5][b][color=#fcee0a]Compatibility[/color][/b][/size]
 
 [list]
 [*][b]Game version[/b]: 2.51
 [*][b]Tested together with[/b]: [url=https://www.nexusmods.com/cyberpunk2077/mods/22340]Shift (Dynamic First Person Camera)[/url] and [url=https://www.nexusmods.com/cyberpunk2077/mods/31017]Reflex Engine[/url]
-[*][b]Not tested yet[/b]: Controllers and smart weapons. Reports are welcome.
+[*][b]Not tested yet[/b]: Controllers, most smart weapons, and the add-on while playing as Johnny. Reports are welcome.
 [*][b]Possible conflicts[/b]: Other mods that change recoil or bullet spread. Their effects may add up.
 [*][b]Not changed[/b]: Enemies, melee weapons, heavy machine guns, grenade launchers and vehicle weapons
 [/list]
@@ -94,7 +110,7 @@ La mira no sube sin parar y no hay patrones que memorizar. Las ráfagas cortas s
 [size=5][b][color=#fcee0a]Características[/color][/b][/size]
 
 [list]
-[*][b]Valores para cada tipo de arma[/b]: Pistolas, revólveres, subfusiles, fusiles, ametralladoras ligeras, fusiles de precisión, francotiradores y escopetas se comportan distinto, según el retroceso original de cada arma.
+[*][b]Cada arma es distinta[/b]: Cada tipo de arma tiene su propia curva y, encima, más de 50 armas tienen su propio calibre y manejo. Las lentas y pesadas pegan fuerte en cada tiro. Las automáticas empiezan suave y se abren mientras sostienes el gatillo.
 [*][b]Importa si apuntas[/b]: El retroceso crece más al disparar desde la cadera que al apuntar.
 [*][b]Importa la postura[/b]: 20% menos patada agachado y hasta 30% más en movimiento.
 [*][b]Tu personaje sigue contando[/b]: Los perks de retroceso, los accesorios y la stamina siguen contando. Tú eliges cuánto pesa el cansancio.
@@ -102,6 +118,21 @@ La mira no sube sin parar y no hay patrones que memorizar. Las ráfagas cortas s
 [*][b]Efectos de cámara[/b]: Una inclinación y un acercamiento breves con cada disparo. Puedes ajustar o apagar cada uno.
 [*][b]Retícula reactiva[/b]: La retícula se abre con cada patada. Puedes ajustarla o dejarla quieta.
 [/list]
+
+[size=5][b][color=#fcee0a]Opcional: Cromo[/color][/b][/size]
+
+Un archivo aparte en la pestaña [b]Files[/b] para que el cromo de V ayude con el retroceso. Necesita el mod principal, versión 0.2.0 o más nueva, y agrega una casilla a la misma página de ajustes.
+
+[list]
+[*][b]Brazos de gorila[/b]: Hasta 25% menos patada
+[*][b]Mantis y lanzaproyectiles[/b]: Hasta 15% menos patada
+[*][b]Monocable[/b]: Hasta 10% menos patada
+[*][b]Huesos de titanio[/b]: Las ráfagas se abren hasta 10% menos
+[*][b]Articulaciones biónicas[/b]: La mira vuelve 10% antes
+[*][b]Cromo de piernas[/b]: Moverte suma de 10% a 20% de patada en vez de 30%. Las Lynx Paws son las que más ayudan.
+[/list]
+
+Las armas pesadas reciben toda la ayuda de brazos y huesos, y las ligeras menos, así que las armas chicas siguen pateando. Si un netrunner te apaga el cromo, la ayuda se va hasta que regrese.
 
 [size=5][b][color=#fcee0a]Presets[/color][/b][/size]
 
@@ -131,19 +162,20 @@ Cada preset tiene seis barras: fuerza, crecimiento, cansancio, desvío en ráfag
 [b]Pasos[/b]
 
 [list=1]
-[*]Descarga el mod en la pestaña [b]Files[/b]. Un solo archivo incluye los dos idiomas.
+[*]Descarga el mod en la pestaña [b]Files[/b]. Cada archivo incluye los dos idiomas.
 [*]Instálalo con tu gestor de mods, o copia la carpeta [font=Courier New]r6[/font] en la carpeta del juego.
+[*]Si quieres el opcional de cromo, instálalo igual. Deja instalado también el principal.
 [*]Abre los ajustes del mod en el juego y elige un preset.
 [/list]
 
-[b]Para desinstalar,[/b] quítalo con tu gestor de mods, o borra la carpeta [font=Courier New]r6/scripts/BlackRecoilNC[/font].
+[b]Para desinstalar,[/b] quítalo con tu gestor de mods, o borra la carpeta [font=Courier New]r6/scripts/BlackRecoilNC[/font] y, si tienes el opcional, [font=Courier New]r6/scripts/BlackRecoilNC_Cromo[/font].
 
 [size=5][b][color=#fcee0a]Compatibilidad[/color][/b][/size]
 
 [list]
 [*][b]Versión del juego[/b]: 2.51
 [*][b]Probado junto con[/b]: [url=https://www.nexusmods.com/cyberpunk2077/mods/22340]Shift (Dynamic First Person Camera)[/url] y [url=https://www.nexusmods.com/cyberpunk2077/mods/31017]Reflex Engine[/url]
-[*][b]Sin probar todavía[/b]: Control y armas inteligentes. Se agradecen los reportes.
+[*][b]Sin probar todavía[/b]: Control, la mayoría de las armas inteligentes y el opcional jugando como Johnny. Se agradecen los reportes.
 [*][b]Posibles conflictos[/b]: Otros mods que cambien el retroceso o la dispersión. Sus efectos pueden sumarse.
 [*][b]No cambia[/b]: Enemigos, cuerpo a cuerpo, ametralladoras pesadas, lanzagranadas y armas de vehículos
 [/list]

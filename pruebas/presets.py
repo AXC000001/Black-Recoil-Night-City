@@ -1,6 +1,6 @@
 """Compara los tres presets de presets.reds en varias armas, con la patada base y la curva de cansancio
 medidas en el juego (2026-12-21). Comprueba también que el menú diga los mismos números que el código."""
-import re,math,random
+import re,math,os,random
 import modelo
 from modelo import lee
 EN={"Merc Veterano":"Veteran Merc","Edgerunner":"Edgerunner","Merc Novato":"Rookie Merc","Tu build":"Your Build"}   # el menú está en inglés
@@ -46,4 +46,15 @@ for n,(k,cl,ci,gasta,balas,semi) in ARMAS.items():
             o.append((med([a[0] for a,_ in r]),med([a[-1] for a,_ in r]),med([b[-1] for _,b in r])))
         assert o[1][1]>antes,(n,p); antes=o[1][1]
         print(f"{n:11} {p:14} | {o[0][0]:18.2f} {o[0][1]:12.2f} / {o[1][1]:.2f}    | {o[0][2]:.2f} / {o[1][2]:.2f}")
+# Los grados que se publican: el Ajax descansado, primera bala y octava, como los dan el README y herramientas/figuras.py
+fila=modelo.armas()["ajax"]; ajax=CLASES["Fusil"].con(fila); publica=[]
+for p,(f,cr,_,de,_,_) in P.items():
+    random.seed(3); r={m:[[math.hypot(*a[i]) for i in (0,7)] for a,_ in (modelo.mod(ajax,fila[0],.133,m,8,f,cr,de) for _ in range(3000))] for m in (True,False)}
+    publica.append(tuple(round(sum(x[i] for x in r[m])/3000,1) for m,i in ((True,0),(True,1),(False,1))))
+raiz=os.path.dirname(os.path.dirname(os.path.abspath(__file__))); texto=lambda *f:open(os.path.join(raiz,*f),encoding="utf-8").read()
+figura=re.search(r"GRADOS = (.*)",texto("herramientas","figuras.py"))[1]
+assert eval(figura)==publica,(figura,publica)
+for (a,b,c),en,es in zip(publica,("Veteran Merc","Edgerunner","Rookie Merc"),P):
+    for n in (en,es): assert re.search(rf"\*\*{n}\*\* \| [\w ]+ \| {a}° \| {b}° \| {c}° \|",texto("README.md")),(n,a,b,c)
+print("publicado (Ajax):",publica)
 print("presets: bien")

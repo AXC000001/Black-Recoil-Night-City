@@ -73,12 +73,12 @@ def funciona(idioma):
         l.parrafo(x + 32, 456, texto, fuente(23), SUAVE, an - 60, 32)
     l.guardar(f"como-funciona-{idioma}.png")
 
-GRADOS = [(.7, .8, 1.2), (.9, 1.3, 2.3), (1.3, 2.2, 4.1)]
+GRADOS = [(.2, .3, .9), (.3, .6, 1.9), (.4, .9, 3.3)]
 PRESETS = {
- "en": ("How far each preset kicks", "Ajax rifle, standing still and rested. Simulated values, in degrees.",
+ "en": ("How far each preset moves your sights", "Ajax rifle, standing still and rested. Simulated values, in degrees.",
         [("Veteran Merc", "Smooth"), ("Edgerunner", "Default"), ("Rookie Merc", "Brutal")],
         ("First shot", "Eighth shot, aiming", "Eighth shot, from the hip")),
- "es": ("Cuánto patea cada preset", "Fusil Ajax, quieto y descansado. Valores simulados, en grados.",
+ "es": ("Cuánto mueve la mira cada preset", "Fusil Ajax, quieto y descansado. Valores simulados, en grados.",
         [("Merc Veterano", "Suave"), ("Edgerunner", "De fábrica"), ("Merc Novato", "Brutal")],
         ("Primer disparo", "Octavo disparo, apuntando", "Octavo disparo, desde la cadera"))}
 def presets(idioma):
@@ -92,7 +92,7 @@ def presets(idioma):
         for k, (medida, g) in enumerate(zip(medidas, GRADOS[i])):
             y = 252 + k * 90
             l.texto(x + 32, y, medida, fuente(22), SUAVE)
-            fin = x + 32 + largo * g / 4.1
+            fin = x + 32 + largo * g / GRADOS[-1][-1]
             l.d.rounded_rectangle([(x + 32) * E, (y + 14) * E, fin * E, (y + 36) * E], 4 * E, fill=AMA, corners=(False, True, True, False))
             l.texto(fin + 12, y + 34, f"{g:.1f}°", fuente(25, 700), TINTA)
     l.guardar(f"presets-{idioma}.png")
