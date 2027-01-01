@@ -28,30 +28,30 @@ public class EspanolCromo extends ModLocalizationPackage {
   protected func DefineTexts() -> Void {
     this.Text("Chrome",
       "Cromo");
-    this.Text("How good is your chrome?",
-      "¿Qué tal aguanta tu cromo?");
+    this.Text("How hard is your chrome?",
+      "¿Qué tan duro es tu cromo?");
     this.Text("How much your cyberware helps you hold a gun. Only what V has installed counts. ARMS: less kick, more so with heavy weapons; Gorilla Arms help the most. TITANIUM BONES: long bursts climb less. BIONIC JOINTS: your sights come back sooner. LEGS: steadier on the move; Lynx Paws help the most. If a netrunner shuts down your cyberware, all of this goes with it. Hand cyberware already works on its own. After you apply, the sliders of your choice show up below. Needs Black Recoil Night City 0.2.0 or newer.",
       "Cuánto te ayuda el cromo a sostener el arma. Solo cuenta lo que V trae puesto. BRAZOS: menos patada, sobre todo con armas pesadas; los de gorila son los que más ayudan. HUESOS DE TITANIO: las ráfagas largas trepan menos. ARTICULACIONES BIÓNICAS: la mira vuelve antes. PIERNAS: más firme en movimiento; las Lynx Paws son las que más ayudan. Si un netrunner te apaga el cromo, todo esto se va con él. El cromo de manos ya funciona por su cuenta. Al aplicar, abajo salen las barras de lo que elijas. Necesita Black Recoil Night City 0.2.0 o más nuevo.");
     this.Text("Off",
       "Apagado");
-    this.Text("Secondhand (light)",
-      "De segunda mano (ligero)");
-    this.Text("Ripperdoc's Choice (normal)",
-      "Recomendado por tu matasanos (normal)");
-    this.Text("Borderline Cyberpsycho (strong)",
-      "Al borde de la ciberpsicosis (fuerte)");
+    this.Text("Soft (all meat)",
+      "Blando (pura carne)");
+    this.Text("Hard (meat and metal)",
+      "Duro (carne y metal)");
+    this.Text("Full Metal (all chrome)",
+      "Metálico (puro cromo)");
     this.Text("Your Chrome",
       "Tu cromo");
     this.Text("Restore this chrome preset",
       "Restaurar este preset de cromo");
     this.Text("Turn it on and apply: the chosen chrome preset's sliders go back to their defaults. The others are left alone. It turns itself off once you are back in the game with a gun in hand.",
       "Préndelo y aplica: las barras del preset de cromo elegido vuelven a sus valores de fábrica. Los demás no cambian. Se apaga solo cuando vuelves al juego con un arma en la mano.");
-    this.Text("Chrome: Secondhand",
-      "Cromo: De segunda mano");
-    this.Text("Chrome: Ripperdoc's Choice",
-      "Cromo: Recomendado por tu matasanos");
-    this.Text("Chrome: Borderline Cyberpsycho",
-      "Cromo: Al borde de la ciberpsicosis");
+    this.Text("Chrome: Soft",
+      "Cromo: Blando");
+    this.Text("Chrome: Hard",
+      "Cromo: Duro");
+    this.Text("Chrome: Full Metal",
+      "Cromo: Metálico");
     this.Text("Chrome: Your Chrome",
       "Cromo: Tu cromo");
     this.Text("Arms (%)",

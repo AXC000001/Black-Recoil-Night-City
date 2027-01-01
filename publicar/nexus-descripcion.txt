@@ -40,7 +40,7 @@ A separate file in the [b]Files[/b] tab that lets V's cyberware help with the re
 
 Heavy weapons get the full help from arms and bones, and light ones get less, so small guns still kick. If a netrunner shuts down your cyberware, the help stops until it comes back.
 
-Five settings: [b]Off[/b], [b]Secondhand[/b] (half the help), [b]Ripperdoc's Choice[/b] (the values above), [b]Borderline Cyberpsycho[/b] (one and a half times) and [b]Your Chrome[/b]. Every preset has its own sliders for arms, bones, joints and legs, and you can restore them.
+Five settings: [b]Off[/b], [b]Soft[/b] (half the help), [b]Hard[/b] (the values above), [b]Full Metal[/b] (one and a half times) and [b]Your Chrome[/b]. Every preset has its own sliders for arms, bones, joints and legs, and you can restore them.
 
 [size=5][b][color=#fcee0a]Presets[/color][/b][/size]
 
@@ -136,7 +136,7 @@ Un archivo aparte en la pestaña [b]Files[/b] para que el cromo de V ayude con e
 
 Las armas pesadas reciben toda la ayuda de brazos y huesos, y las ligeras menos, así que las armas chicas siguen pateando. Si un netrunner te apaga el cromo, la ayuda se va hasta que regrese.
 
-Cinco opciones: [b]Apagado[/b], [b]De segunda mano[/b] (la mitad de la ayuda), [b]Recomendado por tu matasanos[/b] (los valores de arriba), [b]Al borde de la ciberpsicosis[/b] (una vez y media) y [b]Tu cromo[/b]. Cada preset tiene sus propias barras de brazos, huesos, articulaciones y piernas, y las puedes restaurar.
+Cinco opciones: [b]Apagado[/b], [b]Blando[/b] (la mitad de la ayuda), [b]Duro[/b] (los valores de arriba), [b]Metálico[/b] (una vez y media) y [b]Tu cromo[/b]. Cada preset tiene sus propias barras de brazos, huesos, articulaciones y piernas, y las puedes restaurar.
 
 [size=5][b][color=#fcee0a]Presets[/color][/b][/size]
 

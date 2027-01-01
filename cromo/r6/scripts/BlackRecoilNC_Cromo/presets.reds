@@ -28,9 +28,9 @@ public abstract class Presets {
   // Dónde están sus barras en el menú
   public static func Categoria(preset: PresetCromo) -> CName {
     switch preset {
-      case PresetCromo.Ligero: return n"Chrome: Secondhand";
-      case PresetCromo.Normal: return n"Chrome: Ripperdoc's Choice";
-      case PresetCromo.Fuerte: return n"Chrome: Borderline Cyberpsycho";
+      case PresetCromo.Ligero: return n"Chrome: Soft";
+      case PresetCromo.Normal: return n"Chrome: Hard";
+      case PresetCromo.Fuerte: return n"Chrome: Full Metal";
       case PresetCromo.Propio: return n"Chrome: Your Chrome";
       default: return n"None";
     };

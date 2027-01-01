@@ -12,12 +12,12 @@ public class OpcionesCromo {
   @runtimeProperty("ModSettings.mod", "Black Recoil Night City")
   @runtimeProperty("ModSettings.category", "Chrome")
   @runtimeProperty("ModSettings.category.order", "4")
-  @runtimeProperty("ModSettings.displayName", "How good is your chrome?")
+  @runtimeProperty("ModSettings.displayName", "How hard is your chrome?")
   @runtimeProperty("ModSettings.description", "How much your cyberware helps you hold a gun. Only what V has installed counts. ARMS: less kick, more so with heavy weapons; Gorilla Arms help the most. TITANIUM BONES: long bursts climb less. BIONIC JOINTS: your sights come back sooner. LEGS: steadier on the move; Lynx Paws help the most. If a netrunner shuts down your cyberware, all of this goes with it. Hand cyberware already works on its own. After you apply, the sliders of your choice show up below. Needs Black Recoil Night City 0.2.0 or newer.")
   @runtimeProperty("ModSettings.displayValues.Apagado", "Off")
-  @runtimeProperty("ModSettings.displayValues.Ligero", "Secondhand (light)")
-  @runtimeProperty("ModSettings.displayValues.Normal", "Ripperdoc's Choice (normal)")
-  @runtimeProperty("ModSettings.displayValues.Fuerte", "Borderline Cyberpsycho (strong)")
+  @runtimeProperty("ModSettings.displayValues.Ligero", "Soft (all meat)")
+  @runtimeProperty("ModSettings.displayValues.Normal", "Hard (meat and metal)")
+  @runtimeProperty("ModSettings.displayValues.Fuerte", "Full Metal (all chrome)")
   @runtimeProperty("ModSettings.displayValues.Propio", "Your Chrome")
   public let presetCromo: PresetCromo = PresetCromo.Normal;
 
@@ -29,7 +29,7 @@ public class OpcionesCromo {
   public let restaurarCromo: Bool = false;
 
   @runtimeProperty("ModSettings.mod", "Black Recoil Night City")
-  @runtimeProperty("ModSettings.category", "Chrome: Secondhand")
+  @runtimeProperty("ModSettings.category", "Chrome: Soft")
   @runtimeProperty("ModSettings.category.order", "5")
   @runtimeProperty("ModSettings.dependency", "presetCromo=Ligero")
   @runtimeProperty("ModSettings.displayName", "Arms (%)")
@@ -40,7 +40,7 @@ public class OpcionesCromo {
   public let ligeroBrazos: Float = 50.0;
 
   @runtimeProperty("ModSettings.mod", "Black Recoil Night City")
-  @runtimeProperty("ModSettings.category", "Chrome: Secondhand")
+  @runtimeProperty("ModSettings.category", "Chrome: Soft")
   @runtimeProperty("ModSettings.category.order", "5")
   @runtimeProperty("ModSettings.dependency", "presetCromo=Ligero")
   @runtimeProperty("ModSettings.displayName", "Titanium Bones (%)")
@@ -51,7 +51,7 @@ public class OpcionesCromo {
   public let ligeroHuesos: Float = 50.0;
 
   @runtimeProperty("ModSettings.mod", "Black Recoil Night City")
-  @runtimeProperty("ModSettings.category", "Chrome: Secondhand")
+  @runtimeProperty("ModSettings.category", "Chrome: Soft")
   @runtimeProperty("ModSettings.category.order", "5")
   @runtimeProperty("ModSettings.dependency", "presetCromo=Ligero")
   @runtimeProperty("ModSettings.displayName", "Bionic Joints (%)")
@@ -62,7 +62,7 @@ public class OpcionesCromo {
   public let ligeroArticulaciones: Float = 50.0;
 
   @runtimeProperty("ModSettings.mod", "Black Recoil Night City")
-  @runtimeProperty("ModSettings.category", "Chrome: Secondhand")
+  @runtimeProperty("ModSettings.category", "Chrome: Soft")
   @runtimeProperty("ModSettings.category.order", "5")
   @runtimeProperty("ModSettings.dependency", "presetCromo=Ligero")
   @runtimeProperty("ModSettings.displayName", "Legs (%)")
@@ -73,7 +73,7 @@ public class OpcionesCromo {
   public let ligeroPiernas: Float = 50.0;
 
   @runtimeProperty("ModSettings.mod", "Black Recoil Night City")
-  @runtimeProperty("ModSettings.category", "Chrome: Ripperdoc's Choice")
+  @runtimeProperty("ModSettings.category", "Chrome: Hard")
   @runtimeProperty("ModSettings.category.order", "5")
   @runtimeProperty("ModSettings.dependency", "presetCromo=Normal")
   @runtimeProperty("ModSettings.displayName", "Arms (%)")
@@ -84,7 +84,7 @@ public class OpcionesCromo {
   public let normalBrazos: Float = 100.0;
 
   @runtimeProperty("ModSettings.mod", "Black Recoil Night City")
-  @runtimeProperty("ModSettings.category", "Chrome: Ripperdoc's Choice")
+  @runtimeProperty("ModSettings.category", "Chrome: Hard")
   @runtimeProperty("ModSettings.category.order", "5")
   @runtimeProperty("ModSettings.dependency", "presetCromo=Normal")
   @runtimeProperty("ModSettings.displayName", "Titanium Bones (%)")
@@ -95,7 +95,7 @@ public class OpcionesCromo {
   public let normalHuesos: Float = 100.0;
 
   @runtimeProperty("ModSettings.mod", "Black Recoil Night City")
-  @runtimeProperty("ModSettings.category", "Chrome: Ripperdoc's Choice")
+  @runtimeProperty("ModSettings.category", "Chrome: Hard")
   @runtimeProperty("ModSettings.category.order", "5")
   @runtimeProperty("ModSettings.dependency", "presetCromo=Normal")
   @runtimeProperty("ModSettings.displayName", "Bionic Joints (%)")
@@ -106,7 +106,7 @@ public class OpcionesCromo {
   public let normalArticulaciones: Float = 100.0;
 
   @runtimeProperty("ModSettings.mod", "Black Recoil Night City")
-  @runtimeProperty("ModSettings.category", "Chrome: Ripperdoc's Choice")
+  @runtimeProperty("ModSettings.category", "Chrome: Hard")
   @runtimeProperty("ModSettings.category.order", "5")
   @runtimeProperty("ModSettings.dependency", "presetCromo=Normal")
   @runtimeProperty("ModSettings.displayName", "Legs (%)")
@@ -117,7 +117,7 @@ public class OpcionesCromo {
   public let normalPiernas: Float = 100.0;
 
   @runtimeProperty("ModSettings.mod", "Black Recoil Night City")
-  @runtimeProperty("ModSettings.category", "Chrome: Borderline Cyberpsycho")
+  @runtimeProperty("ModSettings.category", "Chrome: Full Metal")
   @runtimeProperty("ModSettings.category.order", "5")
   @runtimeProperty("ModSettings.dependency", "presetCromo=Fuerte")
   @runtimeProperty("ModSettings.displayName", "Arms (%)")
@@ -128,7 +128,7 @@ public class OpcionesCromo {
   public let fuerteBrazos: Float = 150.0;
 
   @runtimeProperty("ModSettings.mod", "Black Recoil Night City")
-  @runtimeProperty("ModSettings.category", "Chrome: Borderline Cyberpsycho")
+  @runtimeProperty("ModSettings.category", "Chrome: Full Metal")
   @runtimeProperty("ModSettings.category.order", "5")
   @runtimeProperty("ModSettings.dependency", "presetCromo=Fuerte")
   @runtimeProperty("ModSettings.displayName", "Titanium Bones (%)")
@@ -139,7 +139,7 @@ public class OpcionesCromo {
   public let fuerteHuesos: Float = 150.0;
 
   @runtimeProperty("ModSettings.mod", "Black Recoil Night City")
-  @runtimeProperty("ModSettings.category", "Chrome: Borderline Cyberpsycho")
+  @runtimeProperty("ModSettings.category", "Chrome: Full Metal")
   @runtimeProperty("ModSettings.category.order", "5")
   @runtimeProperty("ModSettings.dependency", "presetCromo=Fuerte")
   @runtimeProperty("ModSettings.displayName", "Bionic Joints (%)")
@@ -150,7 +150,7 @@ public class OpcionesCromo {
   public let fuerteArticulaciones: Float = 150.0;
 
   @runtimeProperty("ModSettings.mod", "Black Recoil Night City")
-  @runtimeProperty("ModSettings.category", "Chrome: Borderline Cyberpsycho")
+  @runtimeProperty("ModSettings.category", "Chrome: Full Metal")
   @runtimeProperty("ModSettings.category.order", "5")
   @runtimeProperty("ModSettings.dependency", "presetCromo=Fuerte")
   @runtimeProperty("ModSettings.displayName", "Legs (%)")
