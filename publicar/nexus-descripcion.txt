@@ -27,7 +27,7 @@ There is no constant climb to fight and no pattern to memorize. Short bursts sta
 
 [size=5][b][color=#fcee0a]Optional: Chrome[/color][/b][/size]
 
-A separate file in the [b]Files[/b] tab that lets V's cyberware help with the recoil. It needs the main mod, version 0.2.0 or newer, and adds one switch to the same settings page.
+A separate file in the [b]Files[/b] tab that lets V's cyberware help with the recoil. It needs the main mod, version 0.2.0 or newer, and adds its own section to the same settings page.
 
 [list]
 [*][b]Gorilla Arms[/b]: Up to 25% less kick
@@ -39,6 +39,8 @@ A separate file in the [b]Files[/b] tab that lets V's cyberware help with the re
 [/list]
 
 Heavy weapons get the full help from arms and bones, and light ones get less, so small guns still kick. If a netrunner shuts down your cyberware, the help stops until it comes back.
+
+Five settings: [b]Off[/b], [b]Secondhand[/b] (half the help), [b]Ripperdoc's Choice[/b] (the values above), [b]Borderline Cyberpsycho[/b] (one and a half times) and [b]Your Chrome[/b]. Every preset has its own sliders for arms, bones, joints and legs, and you can restore them.
 
 [size=5][b][color=#fcee0a]Presets[/color][/b][/size]
 
@@ -121,7 +123,7 @@ La mira no sube sin parar y no hay patrones que memorizar. Las ráfagas cortas s
 
 [size=5][b][color=#fcee0a]Opcional: Cromo[/color][/b][/size]
 
-Un archivo aparte en la pestaña [b]Files[/b] para que el cromo de V ayude con el retroceso. Necesita el mod principal, versión 0.2.0 o más nueva, y agrega una casilla a la misma página de ajustes.
+Un archivo aparte en la pestaña [b]Files[/b] para que el cromo de V ayude con el retroceso. Necesita el mod principal, versión 0.2.0 o más nueva, y agrega su propia sección a la misma página de ajustes.
 
 [list]
 [*][b]Brazos de gorila[/b]: Hasta 25% menos patada
@@ -133,6 +135,8 @@ Un archivo aparte en la pestaña [b]Files[/b] para que el cromo de V ayude con e
 [/list]
 
 Las armas pesadas reciben toda la ayuda de brazos y huesos, y las ligeras menos, así que las armas chicas siguen pateando. Si un netrunner te apaga el cromo, la ayuda se va hasta que regrese.
+
+Cinco opciones: [b]Apagado[/b], [b]De segunda mano[/b] (la mitad de la ayuda), [b]Recomendado por tu matasanos[/b] (los valores de arriba), [b]Al borde de la ciberpsicosis[/b] (una vez y media) y [b]Tu cromo[/b]. Cada preset tiene sus propias barras de brazos, huesos, articulaciones y piernas, y las puedes restaurar.
 
 [size=5][b][color=#fcee0a]Presets[/color][/b][/size]
 

@@ -5,7 +5,7 @@ import math, os, random, re
 import armas, modelo
 rec = armas.rec
 CARPETA = os.path.join(modelo.SCRIPTS, r"..\..\..\..\cromo\r6\scripts\BlackRecoilNC_Cromo")
-centro, piezas, menu = (open(os.path.join(CARPETA, f + ".reds"), encoding="utf-8").read() for f in ("cromo", "piezas", "opciones"))
+centro, piezas, menu, presets, atiende = (open(os.path.join(CARPETA, f + ".reds"), encoding="utf-8").read() for f in ("cromo", "piezas", "opciones", "presets", "menu"))
 enchufe = modelo.lee("enchufe.reds")
 
 # ---------- Las piezas ----------
@@ -32,17 +32,39 @@ for c in CINCO:
     assert re.search(r"ayuda\." + c, "".join(modelo.lee(f) for f in ("perfil.reds", "calor.reds", "camara.reds"))), c   # y se usa
 firma = r"\(jugador: ref<PlayerPuppet>, tipo: gamedataItemType, calibre: Float, queda: Float\) -> Void"
 assert len(re.findall("func Leer" + firma, enchufe)) == 2 and len(re.findall("public func Calcular" + firma, centro)) == 1
-assert '"ModSettings.category", "Preset"' not in menu and '"ModSettings.mod", "Black Recoil Night City"' in menu
 hack = re.findall(r't"AIQuickHackStatusEffect\.(\w+)"', centro); assert set(hack) == {"HackCyberware"} and "HackCyberware" in rec
+
+# ---------- El menú ----------
+CAMPO = re.compile(r'((?:  @runtimeProperty\([^\n]*\n)+)  public let (\w+): (\w+) = ([\w.]+);')
+campos = [(dict(re.findall(r'"ModSettings\.([\w.]+)", "([^"]*)"', e)), n, t, v) for e, n, t, v in CAMPO.findall(menu)]
+assert len(campos) == menu.count("public let ") == 18 and all(e["mod"] == "Black Recoil Night City" for e, *_ in campos)
+principal = set(re.findall(r"public let (\w+):", modelo.lee("opciones.reds")))
+assert not principal & {n for _, n, _, _ in campos}, "un campo se llama igual que uno del principal"
+OPCIONES = re.findall(r"^  (\w+) = \d", presets, re.M)                          # las del enum, todas con su texto
+assert [k[14:] for k in campos[0][0] if k.startswith("displayValues.")] == OPCIONES and campos[0][1:3] == ("presetCromo", "PresetCromo")
+assert [n for e, n, t, _ in campos if t == "Bool"] == ["restaurarCromo"] and campos[1][0]["category"] == campos[0][0]["category"] == "Chrome"
+assert 'n"Black Recoil Night City", n"Chrome"' in atiende and 'n"Preset"' not in atiende and "Preset" not in {e["category"] for e, *_ in campos}   # Restaurar apaga su botón y ninguno más
+PARTES = ["Brazos", "Huesos", "Articulaciones", "Piernas"]; BARRAS = {"Apagado": [0] * 4}
+for p in OPCIONES[1:]:
+    suyas = [(e, n, float(v)) for e, n, t, v in campos if e.get("dependency") == "presetCromo=" + p]
+    assert [n for _, n, _ in suyas] == [p.lower() + x for x in PARTES], p
+    assert f"case PresetCromo.{p}: piezas.Ajustar({', '.join('o.' + n for _, n, _ in suyas)}); break;" in presets, p
+    cat = {e["category"] for e, *_ in suyas}; assert len(cat) == 1 and f'case PresetCromo.{p}: return n"{cat.pop()}";' in presets, p
+    assert all((e["min"], e["max"], e["category.order"]) == ("0.0", "200.0", "5") for e, *_ in suyas)
+    BARRAS[p] = [v for *_, v in suyas]
+assert BARRAS["Normal"] == [100] * 4 and "= PresetCromo.Normal;" in menu
+assert all(a < b < c for a, b, c in zip(BARRAS["Ligero"], BARRAS["Normal"], BARRAS["Fuerte"]))
 
 # ---------- La ayuda ----------
 PARTE = {}
 for tipos, x in re.findall(r"((?:case gamedataItemType\.\w+:\s*)+)parte = ([\d.]+);", centro):
     for t in re.findall(r"gamedataItemType\.(\w+)", tipos): PARTE[t] = float(x)
-def ayuda(puestas, tipo, calibre, queda=1):
-    """Copia de Cromo.Calcular"""
+def ayuda(puestas, tipo, calibre, queda=1, barras=(100,) * 4):
+    """Copia de Cromo.Calcular, con las barras de Piezas.Ajustar"""
     p = dict.fromkeys(AREA, 0)
     for n in puestas: p[DA[n][0]] = max(p[DA[n][0]], DA[n][1])
+    for x, b in zip(AREA, barras): p[x] *= b / 100
+    p["piernas"] = min(1, p["piernas"])
     a = min(1, PARTE.get(tipo, 1) * min(1.3, max(.7, calibre)))
     patada = min(1, max(1 - p["brazos"] * a, min(1, .4 / queda)))
     return dict(patada=patada, camara=.5 + .5 * patada, trepa=1 - p["huesos"] * a, vuelta=1 - p["articulaciones"], mueve=1 - p["piernas"])
@@ -52,8 +74,14 @@ for pierna, corriendo in (("CatPaws", 1.10), ("JenkinsTendons", 1.15), ("IconicJ
 assert ayuda(["CatPaws", "BoostedTendons"], "", 1) == ayuda(["CatPaws"], "", 1)          # cuenta la mejor
 # El tope: los brazos nunca bajan de 40% de la de serie, y si el juego ya la dejó más abajo no quitan nada
 for queda in [x / 100 for x in range(5, 300)]:
-    k = ayuda(["StrongArms"], "Wea_Shotgun", 1.3, queda)["patada"]
-    assert .75 <= k <= 1 and queda * k >= min(queda, .4) - 1e-9, (queda, k)
+    for barras in [*BARRAS.values(), [200] * 4]:
+        y = ayuda(["StrongArms"], "Wea_Shotgun", 1.3, queda, barras); k = y["patada"]
+        assert 1 - .25 * barras[0] / 100 - 1e-9 <= k <= 1 and queda * k >= min(queda, .4) - 1e-9, (queda, k)
+assert ayuda(list(DA), "Wea_Shotgun", 1.3, 1, BARRAS["Apagado"]) == dict.fromkeys(CINCO, 1)
+# Con todo el cromo y las barras al máximo todavía hay patada, calor y vuelta, y moverse nunca resta
+for t in [*PARTE, "Wea_Shotgun"]:
+    y = ayuda(list(DA), t, 1.3, 1, [200] * 4); assert y["patada"] >= .5 and y["trepa"] >= .8 and y["vuelta"] >= .8 and y["mueve"] == 0, (t, y)
+    if t in ("Wea_Handgun", "Wea_SubmachineGun"): assert y["patada"] > .65, (t, y)
 
 random.seed(4); clases = modelo.tabla(); filas = []
 tipo = lambda n: armas.campo(n, r'itemType = "ItemType\.(\w+)"')
@@ -72,6 +100,8 @@ for n in rec:
 assert len(filas) == 52, len(filas)
 de = {f[1]: round(f[2] * 100) for f in filas}
 assert (de["Kappa"], de["Unity"], de["Copperhead"], de["Burya"], de["Carnage"]) == (7, 12, 19, 20, 25), de   # lo acordado
+print("Brazos de gorila, patada que quitan según el preset:")
+for p, b in BARRAS.items(): print(f"  {p:8}", "  ".join(f"{n} {1 - ayuda(['StrongArms'], t, c, 1, b)['patada']:4.0%}" for n, t, c in (("Unity", "Wea_Handgun", 1.2), ("Copperhead", "Wea_Rifle", 1), ("Carnage", "Wea_Shotgun", 1.3))), f"  Lynx corriendo +{30 * ayuda(['CatPaws'], '', 1, 1, b)['mueve']:.0f}%")
 print("Desde la cadera, con gorila, titanio y articulaciones\nclase              arma              brazos | 1a bala sin  con | en ráfaga sin  con")
 for t, n, k, a, b, x, z in sorted(filas, key=lambda f: (f[0], f[2])): print(f"{t:18} {n:17} -{k:4.0%} | {a:10.2f} {x:5.2f} | {b:12.2f} {z:5.2f}")
 print(len(filas), "armas;", sum(cuantas.values()), "piezas del juego reconocidas:", cuantas)

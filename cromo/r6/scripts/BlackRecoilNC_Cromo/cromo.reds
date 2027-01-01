@@ -5,15 +5,13 @@
 //
 //   cromo.reds      este: junta todo y deja la ayuda lista para el mod principal
 //   piezas.reds     qué cromo trae V y cuánto da cada pieza
-//   opciones.reds   la casilla del menú       idioma.reds   textos en español
+//   presets.reds    cuánto de eso se usa, según el preset de cromo
+//   Menú            opciones.reds  las opciones    menu.reds  restaurar    idioma.reds  textos en español
 //
 // No toca el arma ni el juego. El mod principal (0.2.0 o más nuevo) pide la ayuda en su enchufe.reds; sin él, esto no
 // hace nada. El nombre del módulo, Dame, Calcular y los cinco números de abajo son el trato entre los dos: no cambiarlos.
 // Lo que el juego ya rebaja (cromo de manos, habilidades, Berserk) no se repite aquí. Ver pruebas/cromo.py.
 module BlackRecoilNC.Cromo
-
-@if(ModuleExists("ModSettingsModule"))
-import ModSettingsModule.*
 
 public class Cromo extends ScriptableSystem {
   // La ayuda, en veces lo normal
@@ -23,7 +21,7 @@ public class Cromo extends ScriptableSystem {
   public let vuelta: Float = 1.0;
   public let mueve: Float = 1.0;
 
-  private let opciones: ref<OpcionesCromo>;
+  private let menu: ref<MenuCromo>;
 
   //dev{ el panel puede fingir piezas, sin tocar las de V
   public let puestas: array<CName>;
@@ -62,8 +60,9 @@ public class Cromo extends ScriptableSystem {
   // calibre: con cuánta fuerza pega el arma, en veces la típica de su clase
   // queda: la patada que el juego le deja, con todo lo que ya la rebaja, en veces la de serie
   public func Calcular(jugador: ref<PlayerPuppet>, tipo: gamedataItemType, calibre: Float, queda: Float) -> Void {
+    this.menu.Atender(EngineTime.ToFloat(GameInstance.GetSimTime(jugador.GetGame())));
     let puestas: array<CName>;
-    if this.opciones.ayuda && !Cromo.Hackeado(jugador) {
+    if !Cromo.Hackeado(jugador) {
       puestas = Piezas.Puestas(jugador);
       //dev{
       if this.fingir {
@@ -73,6 +72,7 @@ public class Cromo extends ScriptableSystem {
     };
     this.puestas = puestas;   //dev
     let piezas: ref<Piezas> = Piezas.De(puestas);
+    Presets.Aplicar(this.menu.opciones, piezas);
     let aprovecha: Float = Cromo.Aprovecha(tipo, calibre);
     // Entre el juego y los brazos, nunca menos del 40% de la patada de serie
     this.patada = ClampF(1.0 - piezas.brazos * aprovecha, MinF(1.0, 0.4 / MaxF(queda, 0.01)), 1.0);
@@ -104,24 +104,10 @@ public class Cromo extends ScriptableSystem {
   }
 
   private func OnAttach() -> Void {
-    this.opciones = new OpcionesCromo();
-    Cromo.Conectar(this.opciones);
+    this.menu = MenuCromo.Nuevo();
   }
 
   private func OnDetach() -> Void {
-    Cromo.Desconectar(this.opciones);
+    this.menu.Desconectar();
   }
-
-  @if(ModuleExists("ModSettingsModule"))
-  private static func Conectar(o: ref<OpcionesCromo>) -> Void {
-    ModSettings.RegisterListenerToClass(o);
-  }
-  @if(ModuleExists("ModSettingsModule"))
-  private static func Desconectar(o: ref<OpcionesCromo>) -> Void {
-    ModSettings.UnregisterListenerToClass(o);
-  }
-  @if(!ModuleExists("ModSettingsModule"))
-  private static func Conectar(o: ref<OpcionesCromo>) -> Void {}
-  @if(!ModuleExists("ModSettingsModule"))
-  private static func Desconectar(o: ref<OpcionesCromo>) -> Void {}
 }

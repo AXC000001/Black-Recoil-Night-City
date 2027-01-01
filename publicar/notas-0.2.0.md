@@ -11,7 +11,8 @@
 
 **New optional file: Chrome**
 
-- Arms, bones, joints and leg cyberware help you control the recoil. One switch in the same settings page.
+- Arms, bones, joints and leg cyberware help you control the recoil.
+- Three presets plus your own, each with sliders for arms, bones, joints and legs. You can also turn it off.
 - It needs the main mod, version 0.2.0 or newer.
 
 **Updating:** replace the old version. Your settings are kept, but the same numbers now feel different. If you edited a preset, you may want to restore it and start again.
@@ -33,7 +34,8 @@ Not tested yet: controllers, most smart weapons, and the add-on while playing as
 
 **Archivo opcional nuevo: Cromo**
 
-- El cromo de brazos, huesos, articulaciones y piernas te ayuda a controlar el retroceso. Una casilla en la misma página de ajustes.
+- El cromo de brazos, huesos, articulaciones y piernas te ayuda a controlar el retroceso.
+- Tres presets más el tuyo, cada uno con barras de brazos, huesos, articulaciones y piernas. También lo puedes apagar.
 - Necesita el mod principal, versión 0.2.0 o más nueva.
 
 **Para actualizar:** reemplaza la versión anterior. Tus ajustes se conservan, pero los mismos números ahora se sienten distinto. Si editaste un preset, quizá quieras restaurarlo y empezar de nuevo.

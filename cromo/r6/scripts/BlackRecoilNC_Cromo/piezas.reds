@@ -36,6 +36,14 @@ public class Piezas {
     return p;
   }
 
+  // Lo que dicen las barras del menú, en %. Las piernas como mucho quitan todo el castigo
+  public func Ajustar(brazos: Float, huesos: Float, articulaciones: Float, piernas: Float) -> Void {
+    this.brazos *= brazos * 0.01;
+    this.huesos *= huesos * 0.01;
+    this.articulaciones *= articulaciones * 0.01;
+    this.piernas = MinF(1.0, this.piernas * piernas * 0.01);
+  }
+
   // Las familias de lo que V trae puesto. Johnny no usa el equipo de V: cuenta su brazo de plata
   public static func Puestas(jugador: ref<PlayerPuppet>) -> array<CName> {
     let puestas: array<CName>;
