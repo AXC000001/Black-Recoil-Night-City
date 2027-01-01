@@ -82,10 +82,10 @@ public class Ajustes extends ScriptableSystem {
 
   private static func Categoria(preset: PresetRecoil) -> CName {
     switch preset {
-      case PresetRecoil.Veterano: return n"Settings: Veteran Merc";
-      case PresetRecoil.Edgerunner: return n"Settings: Edgerunner";
-      case PresetRecoil.Novato: return n"Settings: Rookie Merc";
-      default: return n"Settings: Your Build";
+      case PresetRecoil.Veterano: return n"Sliders in use: Veteran Merc";
+      case PresetRecoil.Edgerunner: return n"Sliders in use: Edgerunner";
+      case PresetRecoil.Novato: return n"Sliders in use: Rookie Merc";
+      default: return n"Sliders in use: Your Build";
     };
   }
 

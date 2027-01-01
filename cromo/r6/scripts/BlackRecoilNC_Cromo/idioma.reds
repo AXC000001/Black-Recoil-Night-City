@@ -30,8 +30,8 @@ public class EspanolCromo extends ModLocalizationPackage {
       "Cromo");
     this.Text("How hard is your chrome?",
       "¿Qué tan duro es tu cromo?");
-    this.Text("How much your cyberware helps you hold a gun. Only what V has installed counts. ARMS: less kick, more so with heavy weapons; Gorilla Arms help the most. TITANIUM BONES: long bursts climb less. BIONIC JOINTS: your sights come back sooner. LEGS: steadier on the move; Lynx Paws help the most. If a netrunner shuts down your cyberware, all of this goes with it. Hand cyberware already works on its own. After you apply, the sliders of your choice show up below. Needs Black Recoil Night City 0.2.0 or newer.",
-      "Cuánto te ayuda el cromo a sostener el arma. Solo cuenta lo que V trae puesto. BRAZOS: menos patada, sobre todo con armas pesadas; los de gorila son los que más ayudan. HUESOS DE TITANIO: las ráfagas largas trepan menos. ARTICULACIONES BIÓNICAS: la mira vuelve antes. PIERNAS: más firme en movimiento; las Lynx Paws son las que más ayudan. Si un netrunner te apaga el cromo, todo esto se va con él. El cromo de manos ya funciona por su cuenta. Al aplicar, abajo salen las barras de lo que elijas. Necesita Black Recoil Night City 0.2.0 o más nuevo.");
+    this.Text("How much the cyberware V has installed helps you hold a gun. SOFT: half the help. HARD: the normal help. FULL METAL: one and a half times. YOUR CHROME: your way. Apply to switch: its sliders show up below. If a netrunner shuts down your cyberware, the help stops too. Needs Black Recoil Night City 0.2.0 or newer.",
+      "Cuánto te ayuda el cromo que V trae puesto a sostener el arma. BLANDO: la mitad. DURO: lo normal. METÁLICO: una vez y media. TU CROMO: a tu modo. Aplica para cambiar: sus barras salen abajo. Si un netrunner te apaga el cromo, la ayuda se va con él. Necesita Black Recoil Night City 0.2.0 o más nuevo.");
     this.Text("Off",
       "Apagado");
     this.Text("Soft (all meat)",
@@ -42,33 +42,33 @@ public class EspanolCromo extends ModLocalizationPackage {
       "Metálico (puro cromo)");
     this.Text("Your Chrome",
       "Tu cromo");
-    this.Text("Restore this chrome preset",
-      "Restaurar este preset de cromo");
-    this.Text("Turn it on and apply: the chosen chrome preset's sliders go back to their defaults. The others are left alone. It turns itself off once you are back in the game with a gun in hand.",
-      "Préndelo y aplica: las barras del preset de cromo elegido vuelven a sus valores de fábrica. Los demás no cambian. Se apaga solo cuando vuelves al juego con un arma en la mano.");
-    this.Text("Chrome: Soft",
-      "Cromo: Blando");
-    this.Text("Chrome: Hard",
-      "Cromo: Duro");
-    this.Text("Chrome: Full Metal",
-      "Cromo: Metálico");
-    this.Text("Chrome: Your Chrome",
-      "Cromo: Tu cromo");
+    this.Text("Restore the chrome in use",
+      "Restaurar el cromo en uso");
+    this.Text("Turn it on and apply: its sliders go back to their defaults. The others are left alone. It turns itself off when you return to the game.",
+      "Ponlo en Sí y aplica: sus barras regresan a los valores de fábrica. Los demás no se tocan. Se apaga solo al volver al juego.");
+    this.Text("Chrome in use: Soft",
+      "Cromo en uso: Blando");
+    this.Text("Chrome in use: Hard",
+      "Cromo en uso: Duro");
+    this.Text("Chrome in use: Full Metal",
+      "Cromo en uso: Metálico");
+    this.Text("Chrome in use: Your Chrome",
+      "Cromo en uso: Tu cromo");
     this.Text("Arms (%)",
       "Brazos (%)");
-    this.Text("How much your arm cyberware takes off the kick and the camera. 0: nothing. 100: as designed. Light weapons always keep most of their kick.",
-      "Cuánto le quitan tus brazos a la patada y a la cámara. 0: nada. 100: como se diseñó. Las armas ligeras siempre conservan la mayor parte de su patada.");
+    this.Text("Less kick and camera movement, above all with heavy weapons. Gorilla Arms help the most. Hand cyberware is not counted: the game already gives it its own bonus. Higher: more help. 0: none. 100: normal.",
+      "Menos patada y menos movimiento de cámara, sobre todo con armas pesadas. Los de gorila son los que más ayudan. El cromo de manos no cuenta: el juego ya le da su propia ayuda. Más alto: más ayuda. 0: nada. 100: normal.");
     this.Text("Titanium Bones (%)",
       "Huesos de titanio (%)");
-    this.Text("How much less long bursts climb. 0: no help. 100: as designed.",
-      "Cuánto menos trepan las ráfagas largas. 0: sin ayuda. 100: como se diseñó.");
+    this.Text("The kick grows less in long bursts. Higher: more help. 0: none. 100: normal.",
+      "La patada crece menos en ráfagas largas. Más alto: más ayuda. 0: nada. 100: normal.");
     this.Text("Bionic Joints (%)",
       "Articulaciones biónicas (%)");
-    this.Text("How much sooner your sights come back. 0: no help. 100: as designed.",
-      "Cuánto antes vuelve la mira. 0: sin ayuda. 100: como se diseñó.");
+    this.Text("Your sights come back sooner. Higher: more help. 0: none. 100: normal.",
+      "La mira vuelve antes. Más alto: más ayuda. 0: nada. 100: normal.");
     this.Text("Legs (%)",
       "Piernas (%)");
-    this.Text("How much steadier you fire on the move. 0: no help. 100: as designed. At best, moving adds no kick at all.",
-      "Cuánto más firme disparas en movimiento. 0: sin ayuda. 100: como se diseñó. Como mucho, moverte ya no suma patada.");
+    this.Text("Steadier shots on the move. Lynx Paws help the most. Higher: more help, until moving adds no kick at all. 0: none. 100: normal.",
+      "Disparas más firme en movimiento. Las Lynx Paws son las que más ayudan. Más alto: más ayuda, hasta que moverte ya no suma patada. 0: nada. 100: normal.");
   }
 }

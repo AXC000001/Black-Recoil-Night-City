@@ -86,8 +86,9 @@ public class Calor extends DelayCallback {
       perfil.Fijar(mano, valores.desvio);
       Dispersion.Aplicar(mano, rectas);
     };
-    this.apuntaba = this.Apunta();
-    this.postura = this.Postura();
+    let estado: ref<IBlackboard> = this.jugador.GetPlayerStateMachineBlackboard();
+    this.apuntaba = this.Apunta(estado);
+    this.postura = this.Postura(estado);
     this.Enfriar(ahora);
     // El calor que habrá cuando salga la bala
     let calor: Float = MaxF(0.0, this.calor - perfil.enfria * (this.golpe.Proxima(ahora) - ahora));
@@ -116,7 +117,8 @@ public class Calor extends DelayCallback {
     if !IsDefined(this.ajustes.perfil) || !this.ajustes.mano.Hay() {
       return;
     };
-    if this.golpe.Vencido(Ajustes.Ahora(this.jugador)) || NotEquals(this.Apunta(), this.apuntaba) || this.Postura() != this.postura {
+    let estado: ref<IBlackboard> = this.jugador.GetPlayerStateMachineBlackboard();
+    if this.golpe.Vencido(Ajustes.Ahora(this.jugador)) || NotEquals(this.Apunta(estado), this.apuntaba) || this.Postura(estado) != this.postura {
       this.Actualizar(false);
     };
   }
@@ -182,16 +184,14 @@ public class Calor extends DelayCallback {
     GameInstance.GetDelaySystem(this.jugador.GetGame()).DelayCallback(this, 0.2, true);
   }
 
-  private func Apunta() -> Bool {
-    let bb: ref<IBlackboard> = this.jugador.GetPlayerStateMachineBlackboard();
+  private func Apunta(bb: ref<IBlackboard>) -> Bool {
     return IsDefined(bb)
       && bb.GetInt(GetAllBlackboardDefs().PlayerStateMachine.UpperBody) == EnumInt(gamePSMUpperBodyStates.Aim);
   }
 
   // Los de RoN: agachado x0.8 y en movimiento hasta x1.3 (a 2.5 m/s). Por escalones, para no
   // cambiar los stats del arma en cada cuadro.
-  private func Postura() -> Float {
-    let bb: ref<IBlackboard> = this.jugador.GetPlayerStateMachineBlackboard();
+  private func Postura(bb: ref<IBlackboard>) -> Float {
     if !this.ajustes.opciones.postura || !IsDefined(bb)
         || bb.GetInt(GetAllBlackboardDefs().PlayerStateMachine.Vehicle) != 0 {
       return 1.0;                // en un vehículo, la velocidad es la del vehículo

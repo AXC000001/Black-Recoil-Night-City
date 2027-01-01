@@ -64,7 +64,7 @@ Choose one in the settings menu. You can change it at any time.
 
 <sub>Average distance from the point of aim. Simulated values for the Ajax rifle, standing still and rested.</sub>
 
-Every preset has six sliders: kick strength, growth on sustained fire, fatigue effect, burst drift, tilt and push. You can edit any preset and restore its original values from the same menu.
+Every preset has six sliders: kick strength, kick growth in bursts, fatigue effect, burst drift, camera tilt and camera punch. You can edit any preset and restore its original values from the same menu. The menu shows the sliders of the preset in use: apply to switch.
 
 ## Installation
 
@@ -201,7 +201,7 @@ Elige uno en el menú de ajustes. Puedes cambiarlo cuando quieras.
 
 <sub>Distancia promedio al punto donde apuntas. Valores simulados con el fusil Ajax, quieto y descansado.</sub>
 
-Cada preset tiene seis barras: fuerza, crecimiento, cansancio, desvío en ráfaga, ladeo y empuje. Puedes editar cualquiera y restaurar sus valores originales desde el mismo menú.
+Cada preset tiene seis barras: fuerza, crecimiento en ráfaga, cansancio, desvío en ráfaga, giro y golpe de la cámara. Puedes editar cualquiera y restaurar sus valores originales desde el mismo menú. El menú muestra las barras del preset en uso: aplica para cambiar.
 
 ## Instalación
 

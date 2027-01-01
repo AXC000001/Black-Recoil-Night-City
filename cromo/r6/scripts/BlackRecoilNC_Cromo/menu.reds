@@ -9,15 +9,14 @@ module BlackRecoilNC.Cromo
 @if(ModuleExists("ModSettingsModule"))
 import ModSettingsModule.*
 
-public class MenuCromo {
+public class MenuCromo extends DelayCallback {
   public let opciones: ref<OpcionesCromo>;
+  private let sistema: wref<Cromo>;
   private let restaurado: Bool;   // ya se atendió este pedido
-  private let apagado: Bool;      // ya se intentó regresar el botón a No
-  private let visto: Bool;        // ya se vio prendido, y a qué hora del juego
-  private let hora: Float;
 
-  public static func Nuevo() -> ref<MenuCromo> {
+  public static func Nuevo(sistema: ref<Cromo>) -> ref<MenuCromo> {
     let m: ref<MenuCromo> = new MenuCromo();
+    m.sistema = sistema;
     m.opciones = new OpcionesCromo();
     m.Conectar();
     m.restaurado = m.opciones.restaurarCromo;   // si se cerró el juego sin salir del menú, ya se restauró
@@ -28,29 +27,25 @@ public class MenuCromo {
   public func OnModSettingsChange() -> Void {
     if !this.opciones.restaurarCromo {
       this.restaurado = false;
-      this.apagado = false;
-      this.visto = false;
-      return;
-    };
-    if !this.restaurado {
-      this.restaurado = true;   // antes de restaurar: aceptar los cambios vuelve a llamar aquí
-      MenuCromo.DeFabrica(Presets.Categoria(this.opciones.presetCromo));
+    } else {
+      if !this.restaurado {
+        this.restaurado = true;   // antes de restaurar: aceptar los cambios vuelve a llamar aquí
+        MenuCromo.DeFabrica(Presets.Categoria(this.opciones.presetCromo));
+        this.ApagarLuego();
+      };
     };
   }
 
-  // Regresa el botón a No fuera del menú: dentro, el MCM diría que el cambio no se guardó. En el menú la hora del juego
-  // no avanza. Un solo intento, por si el menú no deja escribir
-  public func Atender(ahora: Float) -> Void {
-    if !this.opciones.restaurarCromo || this.apagado {
-      return;
+  // Regresa el botón a No al volver al juego: en el menú, el MCM diría que el cambio no se guardó. Va con el reloj del
+  // juego, que en pausa no avanza
+  public func ApagarLuego() -> Void {
+    if this.opciones.restaurarCromo {
+      GameInstance.GetDelaySystem(this.sistema.GetGameInstance()).DelayCallback(this, 0.5, true);
     };
-    if !this.visto {
-      this.visto = true;
-      this.hora = ahora;
-      return;
-    };
-    if ahora - this.hora > 0.5 {
-      this.apagado = true;
+  }
+
+  public func Call() -> Void {
+    if this.opciones.restaurarCromo {
       MenuCromo.ApagarBoton();
     };
   }

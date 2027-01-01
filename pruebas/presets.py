@@ -11,8 +11,8 @@ P={}
 for n,args in re.findall(r'this\.Pon\("([^"]+)", ([^)]*)\)',cod):
     a=[x.strip()[2:] for x in args.split(",")]
     assert [x.lower()[-len(c):] for x,c in zip(a,campos)]==campos,(n,a)      # cada barra en su sitio
-    for x in a: assert V[x][0]==V[x][1] and V[x][2]=="Settings: "+EN[n],(n,x,V[x])  # dice su valor y su categoría
-    assert f'n"Settings: {EN[n]}"' in lee("ajustes.reds"),n                                       # y se puede restaurar
+    for x in a: assert V[x][0]==V[x][1] and V[x][2]=="Sliders in use: "+EN[n],(n,x,V[x])  # dice su valor y su categoría
+    assert f'n"Sliders in use: {EN[n]}"' in lee("ajustes.reds"),n                                       # y se puede restaurar
     P[n]=[V[x][0] for x in a]
 P.pop("Tu build"); P={n:P[n] for n in("Merc Veterano","Edgerunner","Merc Novato")}
 for i in range(6): assert P["Merc Veterano"][i]<P["Edgerunner"][i]<=P["Merc Novato"][i],campos[i]
@@ -21,10 +21,10 @@ orden=re.findall(r'category", "([^"]*)"\)\n[^\n]*category\.order", "(\d)"\)\n(?:
 assert len(orden)==menu.count('"ModSettings.category"')==30
 clave=dict(re.findall(r'case PresetRecoil\.(\w+): this\.Pon\("([^"]+)"',cod)); clave["MiBuild"]="Tu build"
 for c,o,d in orden:
-    if c.startswith("Settings: "): assert o=="2" and c=="Settings: "+EN[clave[d]],(c,o,d)
+    if c.startswith("Sliders in use: "): assert o=="2" and c=="Sliders in use: "+EN[clave[d]],(c,o,d)
     else: assert (c,o,d) in(("Preset","1",""),("General (any preset)","3",""),("Pruebas","6","")),(c,o,d)
 for k,n in clave.items():
-    assert re.search((r"case PresetRecoil\.%s"%k if k!="MiBuild" else "default")+r': return n"Settings: %s";'%EN[n],lee("ajustes.reds")),n
+    assert re.search((r"case PresetRecoil\.%s"%k if k!="MiBuild" else "default")+r': return n"Sliders in use: %s";'%EN[n],lee("ajustes.reds")),n
 CURVA=[(100,1),(76,1.01),(60,1.05),(43,1.15),(28,1.38),(14,1.77),(0,2)]   # stamina -> patada del juego
 def cansa(s):
     for (a,x),(b,y) in zip(CURVA,CURVA[1:]):

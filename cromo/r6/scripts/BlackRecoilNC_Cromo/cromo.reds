@@ -60,7 +60,6 @@ public class Cromo extends ScriptableSystem {
   // calibre: con cuánta fuerza pega el arma, en veces la típica de su clase
   // queda: la patada que el juego le deja, con todo lo que ya la rebaja, en veces la de serie
   public func Calcular(jugador: ref<PlayerPuppet>, tipo: gamedataItemType, calibre: Float, queda: Float) -> Void {
-    this.menu.Atender(EngineTime.ToFloat(GameInstance.GetSimTime(jugador.GetGame())));
     let puestas: array<CName>;
     if !Cromo.Hackeado(jugador) {
       puestas = Piezas.Puestas(jugador);
@@ -104,7 +103,12 @@ public class Cromo extends ScriptableSystem {
   }
 
   private func OnAttach() -> Void {
-    this.menu = MenuCromo.Nuevo();
+    this.menu = MenuCromo.Nuevo(this);
+  }
+
+  // Partida cargada: por si el botón de restaurar se quedó prendido
+  private func OnPlayerAttach(request: ref<PlayerAttachRequest>) -> Void {
+    this.menu.ApagarLuego();
   }
 
   private func OnDetach() -> Void {

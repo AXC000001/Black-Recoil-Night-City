@@ -48,7 +48,7 @@ Choose one in the settings menu. You can change it at any time. A fourth option,
 
 [img]https://raw.githubusercontent.com/AXC000001/Black-Recoil-Night-City/main/publicar/presets-en.png[/img]
 
-Every preset has six sliders: kick strength, growth on sustained fire, fatigue effect, burst drift, tilt and push. You can edit any preset and restore its original values from the same menu.
+Every preset has six sliders: kick strength, kick growth in bursts, fatigue effect, burst drift, camera tilt and camera punch. You can edit any preset and restore its original values from the same menu. The menu shows the sliders of the preset in use: apply to switch.
 
 [size=5][b][color=#fcee0a]Installation[/color][/b][/size]
 
@@ -144,7 +144,7 @@ Elige uno en el menú de ajustes. Puedes cambiarlo cuando quieras. La cuarta opc
 
 [img]https://raw.githubusercontent.com/AXC000001/Black-Recoil-Night-City/main/publicar/presets-es.png[/img]
 
-Cada preset tiene seis barras: fuerza, crecimiento, cansancio, desvío en ráfaga, ladeo y empuje. Puedes editar cualquiera y restaurar sus valores originales desde el mismo menú.
+Cada preset tiene seis barras: fuerza, crecimiento en ráfaga, cansancio, desvío en ráfaga, giro y golpe de la cámara. Puedes editar cualquiera y restaurar sus valores originales desde el mismo menú. El menú muestra las barras del preset en uso: aplica para cambiar.
 
 [size=5][b][color=#fcee0a]Instalación[/color][/b][/size]
 

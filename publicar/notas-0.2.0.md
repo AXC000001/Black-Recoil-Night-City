@@ -8,6 +8,7 @@
 - The Warden, which had no recoil at all, now kicks.
 - Fixed: the first shot after a pause could come out with the original recoil.
 - Fire rate changes are now followed, such as the Hercules when you aim.
+- Clearer menu: simpler names, what raising each slider does and which preset is in use.
 
 **New optional file: Chrome**
 
@@ -31,6 +32,7 @@ Not tested yet: controllers, most smart weapons, and the add-on while playing as
 - La Warden, que no tenía nada de retroceso, ahora patea.
 - Corregido: el primer disparo después de una pausa podía salir con el retroceso original.
 - Ahora sigue los cambios de cadencia, como el de la Hercules al apuntar.
+- Menú más claro: nombres más simples, qué pasa si subes cada barra y qué preset está en uso.
 
 **Archivo opcional nuevo: Cromo**
 
