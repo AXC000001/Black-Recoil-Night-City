@@ -12,11 +12,12 @@ public class Opciones {
   @runtimeProperty("ModSettings.category", "Preset")
   @runtimeProperty("ModSettings.category.order", "1")
   @runtimeProperty("ModSettings.displayName", "Who's pulling the trigger?")
-  @runtimeProperty("ModSettings.description", "ROOKIE MERC: First day in Night City. Watch your aim and every shot. EDGERUNNER: Watch out for the enemy, not your weapon. VETERAN MERC: Let them watch out for you and your weapon. YOUR BUILD: Your way, your chrome. Apply to switch: its sliders show up below.")
+  @runtimeProperty("ModSettings.description", "ROOKIE MERC: First day in Night City. Watch your aim and every shot. EDGERUNNER: Watch out for the enemy, not your weapon. VETERAN MERC: Let them watch out for you and your weapon. YOUR BUILD: Your way, your chrome. OFF: the game's own recoil, without anything from this mod. Apply to switch: its sliders show up below.")
   @runtimeProperty("ModSettings.displayValues.Veterano", "Veteran Merc (smooth)")
   @runtimeProperty("ModSettings.displayValues.Edgerunner", "Edgerunner (normal)")
   @runtimeProperty("ModSettings.displayValues.Novato", "Rookie Merc (brutal)")
   @runtimeProperty("ModSettings.displayValues.MiBuild", "Your Build")
+  @runtimeProperty("ModSettings.displayValues.Apagado", "Off (original recoil)")
   public let preset: PresetRecoil = PresetRecoil.Edgerunner;
 
   @runtimeProperty("ModSettings.mod", "Black Recoil Night City")

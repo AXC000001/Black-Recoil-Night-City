@@ -286,7 +286,7 @@ local function controles()
     if not a then ImGui.Text("El script no cargo"); return end
     a.valores:Cargar(a.opciones)   -- con el juego en pausa el script no corre y se vería el preset anterior
     ImGui.Text("Preset: " .. tostring(a.valores.nombre))
-    for i, nombre in ipairs({ "Veterano", "Edgerunner", "Novato", "Tu build" }) do
+    for i, nombre in ipairs({ "Veterano", "Edgerunner", "Novato", "Tu build", "Apagado" }) do
         if i > 1 then ImGui.SameLine() end
         if ImGui.Button(nombre) then a:ProbarPreset(i - 1) end
     end

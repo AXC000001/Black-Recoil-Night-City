@@ -1,7 +1,7 @@
 // Black Recoil - Night City. Copyright (C) 2026 AXC000001
 // SPDX-License-Identifier: GPL-3.0-only
 
-// Black Recoil Night City - MENÚ: los tres presets y el del jugador ("Tu build").
+// Black Recoil Night City - MENÚ: los tres presets, el del jugador ("Tu build") y apagado.
 //
 // El mod siempre lee de Valores, que se llena con las barras del preset elegido. Cada preset tiene las
 // suyas en el menú; sus números de fábrica son los valores iniciales de Opciones (opciones.reds).
@@ -11,7 +11,8 @@ enum PresetRecoil {
   Veterano = 0,
   Edgerunner = 1,
   Novato = 2,
-  MiBuild = 3
+  MiBuild = 3,
+  Apagado = 4
 }
 
 public class Valores {
@@ -29,6 +30,7 @@ public class Valores {
       case PresetRecoil.Veterano: this.Pon("Merc Veterano", o.veteranoFuerza, o.veteranoCrece, o.veteranoCansancio, o.veteranoDesvio, o.veteranoLadeo, o.veteranoEmpuje); break;
       case PresetRecoil.Edgerunner: this.Pon("Edgerunner", o.edgerunnerFuerza, o.edgerunnerCrece, o.edgerunnerCansancio, o.edgerunnerDesvio, o.edgerunnerLadeo, o.edgerunnerEmpuje); break;
       case PresetRecoil.Novato: this.Pon("Merc Novato", o.novatoFuerza, o.novatoCrece, o.novatoCansancio, o.novatoDesvio, o.novatoLadeo, o.novatoEmpuje); break;
+      case PresetRecoil.Apagado: this.Pon("Apagado", o.fuerza, o.crece, o.cansancio, o.desvio, o.ladeo, o.empuje); break;   // no se usan (ver Ajustes.Apagado)
       default: this.Pon("Tu build", o.fuerza, o.crece, o.cansancio, o.desvio, o.ladeo, o.empuje);
     };
   }

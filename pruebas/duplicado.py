@@ -94,4 +94,15 @@ for cree in "carnage", "ma70", None:
     a, b = cambio(cree, False), cambio(cree, True)
     print(f"cambio de arma, el juego cree {cree}: antes pegado {a}  ahora {b}")
     ok &= not b and a == ([] if cree == "carnage" else [.29])
+# Apagar el mod a media ráfaga: la patada queda como la del juego en cada aviso de stamina, y al prenderlo no se pega nada
+s, puesto = Stats(), 1.0; s.poner(1.0)
+def lleva(j, fuerza, parte):                      # BrncValor; BrncDejar es (1, 1)
+    global puesto
+    v = (1 + (j - 1) * parte if j > 1 else j) * fuerza
+    if v != puesto: s.cambiar(puesto, v); puesto = v
+for vuelta in range(3):
+    for st, f in (90, .4), (60, .8), (20, 1.3), (0, 2.0): lleva(cansancio(st), f, .3)
+    for st in 0, 15, 40, 70, 100, 30, 0, 100:
+        lleva(cansancio(st), 1, 1); ok &= abs(s.total() - cansancio(st)) < 1e-9 and len(s.puestos) == 1
+print("apagar y prender a media ráfaga:", "bien" if ok else "mal")
 print("bien" if ok else "NO CUADRA"); sys.exit(not ok)

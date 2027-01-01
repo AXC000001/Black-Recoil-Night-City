@@ -39,7 +39,7 @@ public func BrncPatada(arma: EntityID, fuerza: Float, pareja: Float, parte: Floa
     this.brncArma = arma;
     this.brncHay = true;
   } else {
-    if this.brncFuerza == fuerza && this.brncParte == parte {
+    if this.brncFuerza == fuerza && this.brncPareja == pareja && this.brncParte == parte {
       return;
     };
   };
@@ -79,6 +79,15 @@ private func BrncLimpiar() -> Void {
   };
   for mod in this.spreadGroup {
     stats.RemoveModifier(vieja, mod);
+  };
+}
+
+// Mod apagado con el arma en la mano: le deja solo el cansancio del juego, sin recortarlo. No se usa BrncSoltar
+// porque también quitaría el del juego, que no lo vuelve a poner hasta que cambie la stamina
+@addMethod(PlayerWeaponHandlingModifiers)
+public func BrncDejar() -> Void {
+  if this.brncHay {
+    this.BrncPatada(this.brncArma, 1.0, 1.0, 1.0);
   };
 }
 

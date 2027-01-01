@@ -61,6 +61,10 @@ public class Calor extends DelayCallback {
   // Deja puesta la siguiente bala. Lo que no cambia de una a otra se repasa con arma nueva, al mover el menú,
   // si cambia la cadencia o el modo de disparo y una vez por segundo, por si lo movió un perk, un accesorio o el cromo
   public func Actualizar(medir: Bool) -> Void {
+    if this.ajustes.Apagado() {
+      this.Quitar();
+      return;
+    };
     let perfil: ref<Perfil> = this.ajustes.perfil;
     let mano: ref<EnMano> = this.ajustes.mano;
     if !IsDefined(perfil) || !mano.Hay() || !IsDefined(this.jugador) {
@@ -106,9 +110,25 @@ public class Calor extends DelayCallback {
     };
   }
 
+  // Mod apagado: le quita al arma en la mano todo lo nuestro. Al prenderlo, Vigilar la vuelve a tomar
+  public func Quitar() -> Void {
+    if !this.ajustes.mano.Hay() || !IsDefined(this.jugador) {
+      return;
+    };
+    let manejo: ref<PlayerWeaponHandlingModifiers> = this.jugador.GetPlayerWeaponHandler();
+    if IsDefined(manejo) {
+      manejo.BrncDejar();
+    };
+    this.ajustes.mano.Soltar();
+  }
+
   // En cada cuadro: solo recalcula al apuntar, cambiar de postura o si la mira volvió sin otra bala
   public func Vigilar() -> Void {
     if !IsDefined(this.jugador) {
+      return;
+    };
+    if this.ajustes.Apagado() {
+      this.Quitar();
       return;
     };
     if !this.ajustes.mano.Hay() || this.retomada {
@@ -126,7 +146,7 @@ public class Calor extends DelayCallback {
   // El repaso de 5 veces por segundo
   public func Call() -> Void {
     this.vigila = false;
-    if IsDefined(this.ajustes) && IsDefined(this.jugador) {
+    if IsDefined(this.ajustes) && IsDefined(this.jugador) && !this.ajustes.Apagado() {
       this.Revisar();
       this.Actualizar(false);
       // Sin nada puesto Actualizar no lo pide: hay que seguir mirando mientras exista el arma

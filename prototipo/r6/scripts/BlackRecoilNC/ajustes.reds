@@ -85,8 +85,14 @@ public class Ajustes extends ScriptableSystem {
       case PresetRecoil.Veterano: return n"Sliders in use: Veteran Merc";
       case PresetRecoil.Edgerunner: return n"Sliders in use: Edgerunner";
       case PresetRecoil.Novato: return n"Sliders in use: Rookie Merc";
+      case PresetRecoil.Apagado: return n"None";
       default: return n"Sliders in use: Your Build";
     };
+  }
+
+  // Elegido en el menú: el arma se queda como la tiene el juego y el mod no hace nada hasta que se elija otro preset
+  public func Apagado() -> Bool {
+    return Equals(this.opciones.preset, PresetRecoil.Apagado);
   }
 
   // Arma lista o recién disparada: la toma si es otra y deja preparada la siguiente bala
@@ -95,6 +101,10 @@ public class Ajustes extends ScriptableSystem {
       return;
     };
     let retomada: Bool = this.calor.Lista(arma, jugador);
+    if this.Apagado() {
+      this.calor.Quitar();
+      return;
+    };
     let nueva: Bool = this.mano.Tomar(arma);
     if nueva {
       this.perfil = Perfil.De(arma, this.mano);
@@ -108,7 +118,7 @@ public class Ajustes extends ScriptableSystem {
   }
 
   public func Rectas() -> Bool {
-    return this.opciones.balasRectas && (!IsDefined(this.perfil) || this.perfil.rectas);
+    return this.opciones.balasRectas && !this.Apagado() && (!IsDefined(this.perfil) || this.perfil.rectas);
   }
 
   private func OnAttach() -> Void {

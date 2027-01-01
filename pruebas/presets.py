@@ -10,6 +10,7 @@ assert len(V)==24,len(V)
 P={}
 for n,args in re.findall(r'this\.Pon\("([^"]+)", ([^)]*)\)',cod):
     a=[x.strip()[2:] for x in args.split(",")]
+    if n=="Apagado": assert a==campos; continue                            # no tiene barras ni se usan
     assert [x.lower()[-len(c):] for x,c in zip(a,campos)]==campos,(n,a)      # cada barra en su sitio
     for x in a: assert V[x][0]==V[x][1] and V[x][2]=="Sliders in use: "+EN[n],(n,x,V[x])  # dice su valor y su categoría
     assert f'n"Sliders in use: {EN[n]}"' in lee("ajustes.reds"),n                                       # y se puede restaurar
@@ -19,7 +20,9 @@ for i in range(6): assert P["Merc Veterano"][i]<P["Edgerunner"][i]<=P["Merc Nova
 # El preset va primero, y cada grupo de barras solo se ve con el suyo
 orden=re.findall(r'category", "([^"]*)"\)\n[^\n]*category\.order", "(\d)"\)\n(?:[^\n]*dependency", "preset=(\w+)")?',menu)
 assert len(orden)==menu.count('"ModSettings.category"')==30
-clave=dict(re.findall(r'case PresetRecoil\.(\w+): this\.Pon\("([^"]+)"',cod)); clave["MiBuild"]="Tu build"
+clave=dict(re.findall(r'case PresetRecoil\.(\w+): this\.Pon\("([^"]+)"',cod)); clave["MiBuild"]="Tu build"; assert clave.pop("Apagado")=="Apagado"
+valores=re.findall(r"^  (\w+) = (\d),?$",cod,re.M); assert valores==[("Veterano","0"),("Edgerunner","1"),("Novato","2"),("MiBuild","3"),("Apagado","4")],valores   # los publicados no se mueven
+assert set(re.findall(r"displayValues\.(\w+)",menu))=={v for v,_ in valores} and 'case PresetRecoil.Apagado: return n"None";' in lee("ajustes.reds")
 for c,o,d in orden:
     if c.startswith("Sliders in use: "): assert o=="2" and c=="Sliders in use: "+EN[clave[d]],(c,o,d)
     else: assert (c,o,d) in(("Preset","1",""),("General (any preset)","3",""),("Pruebas","6","")),(c,o,d)

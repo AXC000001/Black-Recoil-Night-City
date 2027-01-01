@@ -28,14 +28,16 @@ public class Espanol extends ModLocalizationPackage {
   protected func DefineTexts() -> Void {
     this.Text("Who's pulling the trigger?",
       "¿Quién jala el gatillo?");
-    this.Text("ROOKIE MERC: First day in Night City. Watch your aim and every shot. EDGERUNNER: Watch out for the enemy, not your weapon. VETERAN MERC: Let them watch out for you and your weapon. YOUR BUILD: Your way, your chrome. Apply to switch: its sliders show up below.",
-      "MERC NOVATO: primer día en Night City. Cuida tu puntería y cada disparo. EDGERUNNER: cuídate más del enemigo que de tu arma. MERC VETERANO: que se cuiden de ti y de tu arma. TU BUILD: a tu modo, tu cromo. Aplica para cambiar: sus barras salen abajo.");
+    this.Text("ROOKIE MERC: First day in Night City. Watch your aim and every shot. EDGERUNNER: Watch out for the enemy, not your weapon. VETERAN MERC: Let them watch out for you and your weapon. YOUR BUILD: Your way, your chrome. OFF: the game's own recoil, without anything from this mod. Apply to switch: its sliders show up below.",
+      "MERC NOVATO: primer día en Night City. Cuida tu puntería y cada disparo. EDGERUNNER: cuídate más del enemigo que de tu arma. MERC VETERANO: que se cuiden de ti y de tu arma. TU BUILD: a tu modo, tu cromo. APAGADO: el retroceso original del juego, sin nada de este mod. Aplica para cambiar: sus barras salen abajo.");
     this.Text("Veteran Merc (smooth)",
       "Merc Veterano (suave)");
     this.Text("Rookie Merc (brutal)",
       "Merc Novato (brutal)");
     this.Text("Your Build",
       "Tu build");
+    this.Text("Off (original recoil)",
+      "Apagado (retroceso original)");
     this.Text("Restore the preset in use",
       "Restaurar el preset en uso");
     this.Text("Turn it on and apply: its sliders go back to their defaults. The other presets are left alone. It turns itself off when you return to the game.",

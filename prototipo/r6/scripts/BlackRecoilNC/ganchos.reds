@@ -70,20 +70,6 @@ public func BrncAjustes() -> ref<Ajustes> {
 
 // ---------- Cansancio ----------
 
-// La stamina multiplica también la DIRECCIÓN del recoil (cansado, 90 grados pasarían a 180).
-// Se saca solo la dirección de ese grupo; la fuerza sigue empeorando con el cansancio.
-@wrapMethod(PlayerWeaponHandlingModifiers)
-public func OnAttach() -> Void {
-  wrappedMethod();
-  let i: Int32 = ArraySize(this.recoilGroup) - 1;
-  while i >= 0 {
-    if Equals(this.recoilGroup[i].statType, gamedataStatType.RecoilDir) {
-      ArrayErase(this.recoilGroup, i);
-    };
-    i -= 1;
-  };
-}
-
 // El juego guarda un arma. Se suelta la nuestra aunque sea otra: si sigue en la mano, Calor.Revisar la retoma
 @wrapMethod(PlayerWeaponHandlingModifiers)
 public func RemoveHandlingModifiersFromWeapon(equippedRightHandWeapon: wref<WeaponObject>) -> Void {
@@ -96,15 +82,16 @@ public func RemoveHandlingModifiersFromWeapon(equippedRightHandWeapon: wref<Weap
   };
 }
 
-// El juego cambia un modificador por el cansancio: en el arma del mod lleva también lo nuestro
+// El juego cambia un modificador por el cansancio: en el arma del mod lleva también lo nuestro. También multiplica la
+// DIRECCIÓN (cansado, 90 grados pasarían a 180): con el mod prendido esa se queda en 1
 @wrapMethod(PlayerWeaponHandlingModifiers)
 private func UpdateModifier(statsSystem: ref<StatsSystem>, newValue: Float, rightWeaponId: EntityID, leftWeaponId: EntityID, modifier: wref<gameConstantStatModifierData>) -> Void {
   let nuestra: Bool = this.brncHay && Equals(rightWeaponId, this.brncArma);
+  let ajustes: ref<Ajustes> = this.m_player.BrncAjustes();
   if this.brncHay && !nuestra {
     // Ya es otra arma: limpiar la vieja antes de perderle la pista. También se suelta EnMano, o el
     // repaso de 5 por segundo volvería a poner la patada en la vieja y dejaría pegada la de la nueva
     this.BrncSoltar();
-    let ajustes: ref<Ajustes> = this.m_player.BrncAjustes();
     if IsDefined(ajustes) {
       ajustes.dev.Suelta(ajustes.mano, 3);   //dev
       ajustes.mano.Soltar();
@@ -113,7 +100,11 @@ private func UpdateModifier(statsSystem: ref<StatsSystem>, newValue: Float, righ
   if PlayerWeaponHandlingModifiers.BrncEsPatada(modifier.statType) {
     this.brncCansancio = newValue;
   };
-  wrappedMethod(statsSystem, nuestra ? this.BrncValor(modifier.statType, newValue) : newValue, rightWeaponId, leftWeaponId, modifier);
+  let valor: Float = nuestra ? this.BrncValor(modifier.statType, newValue) : newValue;
+  if Equals(modifier.statType, gamedataStatType.RecoilDir) && !(IsDefined(ajustes) && ajustes.Apagado()) {
+    valor = 1.0;
+  };
+  wrappedMethod(statsSystem, valor, rightWeaponId, leftWeaponId, modifier);
 }
 
 // ---------- Retícula ----------
