@@ -38,12 +38,14 @@ There is no constant climb to fight and no pattern to memorize. Short bursts sta
 
 A separate download that lets V's cyberware help with the recoil. It needs the main mod, version 0.2.0 or newer, and adds its own section to the same settings page.
 
+<img src="publicar/cromo-en.png" alt="Chrome add-on, Hard preset. 1. Arms: each shot kicks less, 25% with Gorilla Arms. 2. Bones: long bursts spread 10% less. 3. Joints: the sights return 10% sooner. 4. Legs: moving adds 10% kick instead of 30% with Lynx Paws." width="100%">
+
 | Cyberware | What it does |
 |---|---|
 | **Gorilla Arms** | Up to 25% less kick |
 | **Mantis Blades, Projectile Launch System** | Up to 15% less kick |
 | **Monowire** | Up to 10% less kick |
-| **Titanium Bones** | Sustained fire opens up to 10% less |
+| **Titanium Bones** | Long bursts spread up to 10% less |
 | **Bionic Joints** | Your sights return 10% sooner |
 | **Leg cyberware** | Moving adds 10% to 20% kick instead of 30%. Lynx Paws help the most. |
 
@@ -61,10 +63,11 @@ Choose one in the settings menu. You can change it at any time.
 | **Edgerunner** | Default | 0.3° | 0.6° | 1.9° |
 | **Rookie Merc** | Brutal | 0.4° | 0.9° | 3.3° |
 | **Your Build** | Your own settings | – | – | – |
+| **Off** | The game's original recoil | – | – | – |
 
 <sub>Average distance from the point of aim. Simulated values for the Ajax rifle, standing still and rested.</sub>
 
-Every preset has six sliders: kick strength, kick growth in bursts, fatigue effect, burst drift, camera tilt and camera punch. You can edit any preset and restore its original values from the same menu. The menu shows the sliders of the preset in use: apply to switch. **Off** brings back the game's original recoil without uninstalling the mod.
+Every preset except Off has six sliders: kick strength, kick growth in bursts, fatigue effect, burst drift, camera tilt and camera punch. You can edit any preset and restore its original values from the same menu. The menu shows the sliders of the preset in use: apply to switch.
 
 ## Installation
 
@@ -175,6 +178,8 @@ La mira no sube sin parar y no hay patrones que memorizar. Las ráfagas cortas s
 
 Una descarga aparte para que el cromo de V ayude con el retroceso. Necesita el mod principal, versión 0.2.0 o más nueva, y agrega su propia sección a la misma página de ajustes.
 
+<img src="publicar/cromo-es.png" alt="Opcional de cromo, preset Duro. 1. Brazos: cada disparo patea menos, 25% con los brazos de gorila. 2. Huesos: las ráfagas largas se abren 10% menos. 3. Articulaciones: la mira regresa 10% antes. 4. Piernas: moverte suma 10% de patada en vez de 30% con las Lynx Paws." width="100%">
+
 | Cromo | Qué hace |
 |---|---|
 | **Brazos de gorila** | Hasta 25% menos patada |
@@ -198,10 +203,11 @@ Elige uno en el menú de ajustes. Puedes cambiarlo cuando quieras.
 | **Edgerunner** | De fábrica | 0.3° | 0.6° | 1.9° |
 | **Merc Novato** | Brutal | 0.4° | 0.9° | 3.3° |
 | **Tu build** | Tus propios ajustes | – | – | – |
+| **Apagado** | El retroceso original del juego | – | – | – |
 
 <sub>Distancia promedio al punto donde apuntas. Valores simulados con el fusil Ajax, quieto y descansado.</sub>
 
-Cada preset tiene seis barras: fuerza, crecimiento en ráfaga, cansancio, desvío en ráfaga, giro y golpe de la cámara. Puedes editar cualquiera y restaurar sus valores originales desde el mismo menú. El menú muestra las barras del preset en uso: aplica para cambiar. **Apagado** devuelve el retroceso original del juego sin desinstalar el mod.
+Cada preset, menos Apagado, tiene seis barras: fuerza, crecimiento en ráfaga, cansancio, desvío en ráfaga, giro y golpe de la cámara. Puedes editar cualquiera y restaurar sus valores originales desde el mismo menú. El menú muestra las barras del preset en uso: aplica para cambiar.
 
 ## Instalación
 

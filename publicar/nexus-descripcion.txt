@@ -29,11 +29,13 @@ There is no constant climb to fight and no pattern to memorize. Short bursts sta
 
 A separate file in the [b]Files[/b] tab that lets V's cyberware help with the recoil. It needs the main mod, version 0.2.0 or newer, and adds its own section to the same settings page.
 
+[img]https://raw.githubusercontent.com/AXC000001/Black-Recoil-Night-City/main/publicar/cromo-en.png[/img]
+
 [list]
 [*][b]Gorilla Arms[/b]: Up to 25% less kick
 [*][b]Mantis Blades, Projectile Launch System[/b]: Up to 15% less kick
 [*][b]Monowire[/b]: Up to 10% less kick
-[*][b]Titanium Bones[/b]: Sustained fire opens up to 10% less
+[*][b]Titanium Bones[/b]: Long bursts spread up to 10% less
 [*][b]Bionic Joints[/b]: Your sights return 10% sooner
 [*][b]Leg cyberware[/b]: Moving adds 10% to 20% kick instead of 30%. Lynx Paws help the most.
 [/list]
@@ -44,11 +46,11 @@ Five settings: [b]Off[/b], [b]Soft[/b] (half the help), [b]Hard[/b] (the values 
 
 [size=5][b][color=#fcee0a]Presets[/color][/b][/size]
 
-Choose one in the settings menu. You can change it at any time. A fourth option, [b]Your Build[/b], is for your own settings.
+Choose one in the settings menu. You can change it at any time. [b]Your Build[/b] is for your own settings, and [b]Off[/b] brings back the game's original recoil without uninstalling the mod.
 
 [img]https://raw.githubusercontent.com/AXC000001/Black-Recoil-Night-City/main/publicar/presets-en.png[/img]
 
-Every preset has six sliders: kick strength, kick growth in bursts, fatigue effect, burst drift, camera tilt and camera punch. You can edit any preset and restore its original values from the same menu. The menu shows the sliders of the preset in use: apply to switch. [b]Off[/b] brings back the game's original recoil without uninstalling the mod.
+Every preset except Off has six sliders: kick strength, kick growth in bursts, fatigue effect, burst drift, camera tilt and camera punch. You can edit any preset and restore its original values from the same menu. The menu shows the sliders of the preset in use: apply to switch.
 
 [size=5][b][color=#fcee0a]Installation[/color][/b][/size]
 
@@ -125,6 +127,8 @@ La mira no sube sin parar y no hay patrones que memorizar. Las ráfagas cortas s
 
 Un archivo aparte en la pestaña [b]Files[/b] para que el cromo de V ayude con el retroceso. Necesita el mod principal, versión 0.2.0 o más nueva, y agrega su propia sección a la misma página de ajustes.
 
+[img]https://raw.githubusercontent.com/AXC000001/Black-Recoil-Night-City/main/publicar/cromo-es.png[/img]
+
 [list]
 [*][b]Brazos de gorila[/b]: Hasta 25% menos patada
 [*][b]Mantis y lanzaproyectiles[/b]: Hasta 15% menos patada
@@ -140,11 +144,11 @@ Cinco opciones: [b]Apagado[/b], [b]Blando[/b] (la mitad de la ayuda), [b]Duro[/b
 
 [size=5][b][color=#fcee0a]Presets[/color][/b][/size]
 
-Elige uno en el menú de ajustes. Puedes cambiarlo cuando quieras. La cuarta opción, [b]Tu build[/b], es para tus propios ajustes.
+Elige uno en el menú de ajustes. Puedes cambiarlo cuando quieras. [b]Tu build[/b] es para tus propios ajustes, y [b]Apagado[/b] devuelve el retroceso original del juego sin desinstalar el mod.
 
 [img]https://raw.githubusercontent.com/AXC000001/Black-Recoil-Night-City/main/publicar/presets-es.png[/img]
 
-Cada preset tiene seis barras: fuerza, crecimiento en ráfaga, cansancio, desvío en ráfaga, giro y golpe de la cámara. Puedes editar cualquiera y restaurar sus valores originales desde el mismo menú. El menú muestra las barras del preset en uso: aplica para cambiar. [b]Apagado[/b] devuelve el retroceso original del juego sin desinstalar el mod.
+Cada preset, menos Apagado, tiene seis barras: fuerza, crecimiento en ráfaga, cansancio, desvío en ráfaga, giro y golpe de la cámara. Puedes editar cualquiera y restaurar sus valores originales desde el mismo menú. El menú muestra las barras del preset en uso: aplica para cambiar.
 
 [size=5][b][color=#fcee0a]Instalación[/color][/b][/size]
 

@@ -1,7 +1,7 @@
 # Black Recoil - Night City. Copyright (C) 2026 AXC000001
 # SPDX-License-Identifier: GPL-3.0-only
-"""Dibuja las figuras de la descripción, en inglés y en español: cómo funciona y cuánto patea cada preset.
-Los grados son los de pruebas/presets.py (Ajax). Uso: python herramientas/figuras.py"""
+"""Dibuja las figuras de la descripción, en inglés y en español: cómo funciona, cuánto patea cada preset y qué hace el cromo.
+Los grados son los de pruebas/presets.py (Ajax) y los del cromo, los de piezas.reds. Uso: python herramientas/figuras.py"""
 import math, os
 from PIL import Image, ImageDraw, ImageFont
 E = 3; W = 1600
@@ -97,4 +97,66 @@ def presets(idioma):
             l.texto(fin + 12, y + 34, f"{g:.1f}°", fuente(25, 700), TINTA)
     l.guardar(f"presets-{idioma}.png")
 
-for idioma in ("en", "es"): funciona(idioma); presets(idioma)
+CROMO = {
+ "en": ("Chrome: V's cyberware helps with the recoil", "Optional file. Needs the main mod.", "No chrome",
+        [("Arms", "Each shot kicks less.", "Gorilla Arms", "-25%"), ("Bones", "Long bursts spread less.", "Titanium Bones", "-10%"),
+         ("Joints", "Your sights return sooner.", "Bionic Joints", "-10%"), ("Legs", "Moving adds less kick.", "Lynx Paws", "+10%")],
+        "You choose how much it helps", ("Off", "Soft", "Hard", "Full Metal", "Your Chrome"),
+        "Values for Hard with the best piece for each part. Light weapons get less help from arms and bones."),
+ "es": ("Cromo: el cuerpo de V ayuda con el retroceso", "Archivo opcional. Necesita el mod principal.", "Sin cromo",
+        [("Brazos", "Cada disparo patea menos.", "Brazos de gorila", "-25%"), ("Huesos", "Las ráfagas largas se abren menos.", "Huesos de titanio", "-10%"),
+         ("Articulaciones", "La mira regresa antes.", "Articulaciones biónicas", "-10%"), ("Piernas", "Moverte suma menos patada.", "Lynx Paws", "+10%")],
+        "Tú eliges cuánto ayuda", ("Apagado", "Blando", "Duro", "Metálico", "Tu cromo"),
+        "Valores de Duro con la mejor pieza de cada parte. Las armas ligeras reciben menos ayuda de brazos y huesos.")}
+def cromo(idioma):
+    titulo, nota, sin, partes, eliges, opciones, pie = CROMO[idioma]
+    l = Lienzo(900); figura = (58, 65, 84)
+    def tubo(c, *p):                                 # puntos (x, y, ancho): se afina de uno a otro
+        for (x0, y0, a0), (x1, y1, a1) in zip(p, p[1:]):
+            for k in range(121): t = k / 120; l.punto(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, (a0 + (a1 - a0) * t) / 2, c)
+    l.texto(40, 80, titulo, fuente(42, 700), TINTA); l.texto(40, 120, nota, fuente(25), SUAVE)
+    # V de frente: el cuerpo en gris y encima lo que es cromo
+    l.caja(40, 152, 500, 724, 14, PANEL, BORDE); cx = 270
+    l.d.ellipse([(cx - 32) * E, 176 * E, (cx + 32) * E, 254 * E], fill=figura)
+    tubo(figura, (cx, 250, 30), (cx, 290, 34))
+    l.d.polygon([(x * E, y * E) for x, y in ((cx - 76, 296), (cx - 30, 278), (cx + 30, 278), (cx + 76, 296), (cx + 62, 380), (cx + 50, 430),
+                 (cx + 60, 482), (cx - 60, 482), (cx - 50, 430), (cx - 62, 380))], fill=figura)
+    for s in (-1, 1):
+        hombro, codo, cadera, rodilla = (cx + s * 90, 310), (cx + s * 112, 394), (cx + s * 36, 478), (cx + s * 46, 574)
+        tubo(AMA, (*hombro, 42), (cx + s * 101, 350, 38), (*codo, 29), (cx + s * 121, 424, 32), (cx + s * 132, 472, 20))
+        tubo(AMA, (cx + s * 133, 482, 24), (cx + s * 132, 504, 16))
+        tubo(AMA, (*cadera, 54), (cx + s * 41, 522, 48), (*rodilla, 34), (cx + s * 50, 612, 38), (cx + s * 52, 676, 21))
+        tubo(AMA, (cx + s * 52, 690, 18), (cx + s * 68, 694, 14))
+        for q in (hombro, codo, cadera, rodilla): l.punto(*q, 12, PANEL); l.punto(*q, 7.5, CIAN)
+    tubo(TINTA, (cx, 296, 7), (cx, 456, 7))
+    for k, a in enumerate((40, 44, 39, 31)):           # costillas
+        for s in (-1, 1): tubo(TINTA, (cx, 314 + k * 26, 6), (cx + s * a * .6, 316 + k * 26, 6), (cx + s * a, 326 + k * 26, 5))
+    def numero(x, y, n): l.punto(x, y, 19, AMA); l.texto(x, y + 1, n, fuente(24, 700), FONDO, "mm")
+    for n, (x, y), *ruta in (("1", (84, 440), (140, 440)), ("2", (84, 220), (190, 220), (232, 318)),
+                             ("3", (456, 394), (396, 394)), ("4", (456, 626), (342, 626))):
+        for a, b in zip([(x, y)] + ruta, ruta): l.linea(a, b, SUAVE, 2)
+        numero(x, y, n)
+    # qué cambia cada parte: gris sin cromo, amarillo con cromo; en cada cuadro lo de "sin" es la barra llena
+    an, al = 498, 270
+    for i, ((parte, texto, pieza, valor), queda) in enumerate(zip(partes, (.75, .9, .9, 1 / 3))):
+        x, y = 532 + i % 2 * (an + 32), 152 + i // 2 * (al + 32)
+        l.caja(x, y, x + an, y + al, 14, PANEL, BORDE); numero(x + 50, y + 50, str(i + 1))
+        l.texto(x + 82, y + 60, parte, fuente(30, 700), TINTA); l.texto(x + 32, y + 106, texto, fuente(23), SUAVE)
+        largo = an - 64 - 92
+        for k, (nombre, v, c) in enumerate(((sin, 1, TENUE), (pieza, queda, AMA))):
+            b = y + 156 + k * 58
+            l.texto(x + 32, b, nombre, fuente(20), SUAVE)
+            fin = x + 32 + largo * v
+            l.d.rounded_rectangle([(x + 32) * E, (b + 10) * E, fin * E, (b + 30) * E], 4 * E, fill=c, corners=(False, True, True, False))
+            cifra = valor if k else ("+30%" if i == 3 else "")
+            l.texto(fin + 12, b + 29, cifra.replace("-", "–"), fuente(25, 700), TINTA)
+    l.texto(40, 790, eliges, fuente(28, 700), TINTA)
+    x = 1560
+    for k, o in reversed(list(enumerate(opciones))):
+        w = l.d.textlength(o, font=fuente(24, 700)) / E + 44; x -= w
+        l.caja(x, 758, x + w, 806, 24, AMA if k == 2 else PANEL, None if k == 2 else BORDE)
+        l.texto(x + w / 2, 783, o, fuente(24, 700), FONDO if k == 2 else TINTA, "mm"); x -= 14
+    l.texto(40, 858, pie, fuente(22), SUAVE)
+    l.guardar(f"cromo-{idioma}.png")
+
+for idioma in ("en", "es"): funciona(idioma); presets(idioma); cromo(idioma)
